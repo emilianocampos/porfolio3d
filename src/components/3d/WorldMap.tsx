@@ -2002,9 +2002,9 @@ export function WorldMap({
       </mesh>
       <WallHeroSign position={[0.2, 4.18, -11.58]} />
 
-      {/* === JIU-JITSU BELT WALL DISPLAY RACK (Back-left wall above guitars, between blinds & blue wall) === */}
+      {/* === JIU-JITSU BELT WALL DISPLAY RACK (Left wall to the left of Skills) === */}
       {/* Belts themselves are destructible physics props in PhysicsProps.tsx */}
-      <group position={[-4.9, 2.75, -11.55]}>
+      <group position={[-16.58, 2.75, 12.6]} rotation={[0, Math.PI / 2, 0]}>
         {/* Light natural bamboo backboard so Black, Brown & White belts all pop clearly */}
         <mesh receiveShadow>
           <boxGeometry args={[2.15, 1.85, 0.06]} />

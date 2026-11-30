@@ -379,7 +379,7 @@ const INITIAL_PROPS: PropConfig[] = [
     spawnRotY: -0.15,
   },
 
-  // === 5 DESTRUCTIBLE JIU-JITSU BELTS ON BACK WALL ABOVE GUITARS (Negro -> Marron -> Morado -> Azul -> Blanco) ===
+  // === 5 DESTRUCTIBLE JIU-JITSU BELTS ON LEFT WALL NEXT TO SKILLS (Negro -> Marron -> Morado -> Azul -> Blanco) ===
   {
     id: 'bjj-belt-black',
     kind: 'belt',
@@ -389,7 +389,8 @@ const INITIAL_PROPS: PropConfig[] = [
     size: 0.45,
     mass: 0.45,
     restitution: 0.42,
-    spawn: [-4.9, 3.35, -11.46],
+    spawn: [-16.49, 3.35, 12.6],
+    spawnRotY: Math.PI / 2,
   },
   {
     id: 'bjj-belt-brown',
@@ -400,7 +401,8 @@ const INITIAL_PROPS: PropConfig[] = [
     size: 0.45,
     mass: 0.45,
     restitution: 0.42,
-    spawn: [-4.9, 3.05, -11.46],
+    spawn: [-16.49, 3.05, 12.6],
+    spawnRotY: Math.PI / 2,
   },
   {
     id: 'bjj-belt-purple',
@@ -411,7 +413,8 @@ const INITIAL_PROPS: PropConfig[] = [
     size: 0.45,
     mass: 0.45,
     restitution: 0.42,
-    spawn: [-4.9, 2.75, -11.46],
+    spawn: [-16.49, 2.75, 12.6],
+    spawnRotY: Math.PI / 2,
   },
   {
     id: 'bjj-belt-blue',
@@ -422,7 +425,8 @@ const INITIAL_PROPS: PropConfig[] = [
     size: 0.45,
     mass: 0.45,
     restitution: 0.42,
-    spawn: [-4.9, 2.45, -11.46],
+    spawn: [-16.49, 2.45, 12.6],
+    spawnRotY: Math.PI / 2,
   },
   {
     id: 'bjj-belt-white',
@@ -433,7 +437,8 @@ const INITIAL_PROPS: PropConfig[] = [
     size: 0.45,
     mass: 0.45,
     restitution: 0.42,
-    spawn: [-4.9, 2.15, -11.46],
+    spawn: [-16.49, 2.15, 12.6],
+    spawnRotY: Math.PI / 2,
   },
 
   // === GIANT RED BALL + AFA SOCCER BALL ⚽ (small colored balls removed for cleaner FPS) ===
