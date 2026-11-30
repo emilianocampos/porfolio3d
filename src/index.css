@@ -689,6 +689,444 @@ body,
   transform: scale(0.94);
 }
 
+/* ================================================================ */
+/* MINIJUEGO 3D: STICK RUN 3D (PC & MOBILE LANDSCAPE OPTIMIZED)     */
+/* ================================================================ */
+.stickrun-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: #090d16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+}
+
+.stickrun-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.stickrun-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.stickrun-hud {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.stickrun-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stickrun-stat {
+  display: flex;
+  flex-direction: column;
+  padding: 7px 14px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  min-width: 82px;
+}
+
+.stickrun-stat__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+}
+
+.stickrun-stat__value {
+  font-size: 22px;
+  font-weight: 900;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.stickrun-stat__value--cyan {
+  color: #38bdf8;
+}
+
+.stickrun-stat__value--gold {
+  color: #facc15;
+}
+
+.stickrun-close-btn {
+  pointer-events: auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.stickrun-close-btn:hover {
+  border-color: #38bdf8;
+}
+
+.stickrun-center-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 12;
+  width: min(460px, calc(100vw - 32px));
+  padding: 24px 26px;
+  border-radius: 22px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.stickrun-center-card h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.stickrun-badge {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.stickrun-badge--over {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+}
+
+.stickrun-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  font-size: 13px;
+  color: #e2e8f0;
+  background: rgba(30, 41, 59, 0.65);
+  padding: 10px 14px;
+  border-radius: 12px;
+  width: 100%;
+}
+
+.stickrun-best-line {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.stickrun-play-btn {
+  padding: 12px 24px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.stickrun-over-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stickrun-name-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.stickrun-name-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(15, 23, 42, 0.85);
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 600;
+  outline: none;
+  text-align: center;
+}
+
+.stickrun-name-input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+}
+
+.stickrun-name-error {
+  color: #fca5a5;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.stickrun-mini-top {
+  list-style: none;
+  margin: 0;
+  padding: 8px 12px;
+  width: 100%;
+  max-height: 155px;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.stickrun-mini-top li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: #e2e8f0;
+}
+
+.stickrun-mini-top li strong {
+  color: #38bdf8;
+  font-variant-numeric: tabular-nums;
+}
+
+.stickrun-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  width: 100%;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.72);
+}
+
+.stickrun-auth-tab {
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stickrun-auth-tab--active {
+  background: rgba(56, 189, 248, 0.22);
+  color: #ffffff;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+}
+
+.stickrun-account-pill {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #e2e8f0;
+  font-size: 13.5px;
+}
+
+.stickrun-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.75);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stickrun-logout-btn:hover {
+  border-color: #f43f5e;
+  color: #ffffff;
+}
+
+/* Bottom controls bar: huge thumb pads on mobile landscape, keyboard hints on PC */
+.stickrun-touch-bar {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: max(18px, env(safe-area-inset-left));
+  right: max(18px, env(safe-area-inset-right));
+  z-index: 12;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.stickrun-touch-btn {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 112px;
+  height: 82px;
+  border-radius: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.stickrun-touch-btn:active {
+  transform: scale(0.94);
+}
+
+.stickrun-touch-btn--duck {
+  border-color: rgba(236, 72, 153, 0.65);
+  background: rgba(131, 24, 67, 0.65);
+}
+
+.stickrun-touch-btn--jump {
+  border-color: rgba(56, 189, 248, 0.75);
+  background: rgba(14, 116, 144, 0.72);
+}
+
+.stickrun-pc-hint {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.stickrun-pc-hint kbd {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 800;
+}
+
+/* Portrait phone rotate prompt */
+.stickrun-rotate {
+  position: relative;
+  width: min(360px, calc(100vw - 32px));
+  padding: 36px 24px 28px;
+  border-radius: 24px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.stickrun-rotate .stickrun-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.stickrun-rotate__icon {
+  color: #38bdf8;
+  animation: stickrunRotatePhone 2.2s ease-in-out infinite;
+}
+
+@keyframes stickrunRotatePhone {
+  0%, 15% { transform: rotate(0deg); }
+  55%, 75% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.stickrun-rotate h2 {
+  margin: 0;
+  font-size: 22px;
+  color: #ffffff;
+}
+
+.stickrun-rotate p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+@media (max-height: 500px) {
+  /* Compact landscape phone layout so the 3D track has max vertical room */
+  .stickrun-stat {
+    padding: 5px 10px;
+    min-width: 68px;
+  }
+
+  .stickrun-stat__value {
+    font-size: 17px;
+  }
+
+  .stickrun-center-card {
+    padding: 16px 20px;
+    gap: 8px;
+  }
+
+  .stickrun-center-card h2 {
+    font-size: 22px;
+  }
+
+  .stickrun-pc-hint {
+    display: none;
+  }
+
+  .stickrun-touch-btn {
+    width: 108px;
+    height: 74px;
+  }
+}
+
 /* Floating emoji speech bubble above each robot */
 .robot-emote-bubble {
   position: relative;

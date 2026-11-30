@@ -4,6 +4,7 @@ import { type InteractiveZone, ZONES, type ZoneId } from './data/portfolioData';
 import { grabState, navigationState, realtimeEvents } from './state/inputState';
 import { useRealtimeOffice } from './hooks/useRealtimeOffice';
 import { usePortfolioLikes } from './hooks/usePortfolioLikes';
+import { useRobotRunLeaderboard } from './hooks/useRobotRunLeaderboard';
 import { CINEMA_TOTAL_DURATION, cinemaClock } from './components/3d/CinemaCamera';
 import { Scene } from './components/3d/Scene';
 import { HUD } from './components/ui/HUD';
@@ -291,6 +292,13 @@ export default function App() {
   } = useRealtimeOffice();
 
   const { likesCount, hasLiked, liking, giveLike } = usePortfolioLikes();
+  const {
+    account: robotRunAccount,
+    topScores,
+    authenticate: authenticateRobotRun,
+    logout: logoutRobotRun,
+    submitScore,
+  } = useRobotRunLeaderboard();
 
   const handleNavigateZone = useCallback(
     (id: ZoneId) => {
@@ -391,6 +399,7 @@ export default function App() {
         cinemaLoop={cinemaRecording}
         resetPropsSignal={resetPropsSignal}
         likesCount={likesCount}
+        topScores={topScores}
         localColor={localColor}
         remoteIds={remoteIds}
         remoteColors={remoteColors}
@@ -523,6 +532,11 @@ export default function App() {
         likesCount={likesCount}
         hasLiked={hasLiked}
         liking={liking}
+        topScores={topScores}
+        robotRunAccount={robotRunAccount}
+        onAuthRobotRun={authenticateRobotRun}
+        onLogoutRobotRun={logoutRobotRun}
+        onSubmitRobotRunScore={submitScore}
         onGiveLike={giveLike}
         onClose={() => setOpenSection(null)}
       />

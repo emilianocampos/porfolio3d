@@ -75,6 +75,24 @@ const CINEMA_SHOTS: CameraShot[] = [
     toLook: [10.8, 4.15, -11.58],
     verticalPullback: 1.26,
   },
+  // 3E. Seamless continuous pan from "CONTADOR DE ME GUSTA" to "ROBOTRUN · TOP 7" leaderboard (2.2s)
+  {
+    duration: 2.2,
+    fromPos: [10.8, 4.15, -3.2],
+    toPos: [16.2, 3.65, -4.18],
+    fromLook: [10.8, 4.15, -11.58],
+    toLook: [16.2, 3.65, -11.58],
+    verticalPullback: 1.24,
+  },
+  // 3F. Gentle push-in & hold squarely on "ROBOTRUN · TOP 7" leaderboard wall board (3.0s)
+  {
+    duration: 3.0,
+    fromPos: [16.2, 3.65, -4.18],
+    toPos: [16.2, 3.65, -4.55],
+    fromLook: [16.2, 3.65, -11.58],
+    toLook: [16.2, 3.65, -11.58],
+    verticalPullback: 1.24,
+  },
   // 4. Streamer & Gamer Setup ("Contenido") + FB/YT/TT/IG floor logos clearly framed in 9:16 (5.5s)
   {
     duration: 5.5,

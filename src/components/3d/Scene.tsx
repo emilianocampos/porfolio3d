@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import type { InteractiveZone, ZoneId } from '../../data/portfolioData';
+import type { RobotRunScore } from '../../hooks/useRobotRunLeaderboard';
 import { Character } from './Character';
 import { CinemaCamera } from './CinemaCamera';
 import { PhysicsProps } from './PhysicsProps';
@@ -16,6 +17,7 @@ interface SceneProps {
   cinemaLoop: boolean;
   resetPropsSignal: number;
   likesCount: number;
+  topScores: RobotRunScore[];
   localColor: string;
   remoteIds: string[];
   remoteColors: Record<string, string>;
@@ -42,6 +44,7 @@ export function Scene({
   cinemaLoop,
   resetPropsSignal,
   likesCount,
+  topScores,
   localColor,
   remoteIds,
   remoteColors,
@@ -123,6 +126,7 @@ export function Scene({
         activeZone={activeZone}
         resetSignal={resetPropsSignal}
         likesCount={likesCount}
+        topScores={topScores}
         onOpenPressImage={onOpenPressImage}
       />
       <PhysicsProps resetSignal={resetPropsSignal} />

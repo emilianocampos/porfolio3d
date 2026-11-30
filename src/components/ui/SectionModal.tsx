@@ -10,6 +10,11 @@ import {
 } from '../../data/portfolioData';
 import { PressSection } from './PressSection';
 import { ReviewsSection } from './ReviewsSection';
+import { StickRun3D } from '../minigame/StickRun3D';
+import type {
+  RobotRunAccount,
+  RobotRunScore,
+} from '../../hooks/useRobotRunLeaderboard';
 
 interface SectionModalProps {
   section: ZoneId | null;
@@ -17,6 +22,15 @@ interface SectionModalProps {
   likesCount: number;
   hasLiked: boolean;
   liking: boolean;
+  topScores: RobotRunScore[];
+  robotRunAccount: RobotRunAccount | null;
+  onAuthRobotRun: (
+    mode: 'register' | 'login',
+    playerName: string,
+    password: string
+  ) => Promise<{ ok: boolean; error?: string; account?: RobotRunAccount }>;
+  onLogoutRobotRun: () => void;
+  onSubmitRobotRunScore: (score: number) => void;
   onGiveLike: () => void;
   onClose: () => void;
 }
@@ -41,11 +55,29 @@ export function SectionModal({
   likesCount,
   hasLiked,
   liking,
+  topScores,
+  robotRunAccount,
+  onAuthRobotRun,
+  onLogoutRobotRun,
+  onSubmitRobotRunScore,
   onGiveLike,
   onClose,
 }: SectionModalProps) {
   const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
   if (!section) return null;
+
+  if (section === 'minigame') {
+    return (
+      <StickRun3D
+        account={robotRunAccount}
+        topScores={topScores}
+        onAuth={onAuthRobotRun}
+        onLogout={onLogoutRobotRun}
+        onSubmitScore={onSubmitRobotRunScore}
+        onClose={onClose}
+      />
+    );
+  }
 
   const isMobileViewport =
     typeof window !== 'undefined' && window.innerWidth <= 640;
@@ -96,7 +128,6 @@ export function SectionModal({
               {section === 'reviews' && 'Muro de Clientes · Reseñas'}
               {section === 'likes' && 'Contador de Me Gusta · En vivo'}
               {section === 'contact' && 'Recepción · Contacto'}
-              {section === 'minigame' && 'Zona Trampolín · Minijuego 3D'}
             </span>
             <h2>
               {section === 'projects' && 'Mis Proyectos'}
@@ -107,7 +138,6 @@ export function SectionModal({
               {section === 'reviews' && 'Reseñas de Clientes'}
               {section === 'likes' && 'Contador de Me Gusta'}
               {section === 'contact' && '¡Hablemos!'}
-              {section === 'minigame' && 'Minijuego · ¡Próximamente!'}
             </h2>
           </div>
 
@@ -398,18 +428,6 @@ export function SectionModal({
                   <span>{CONTACT_INFO.location}</span>
                 </div>
               </div>
-            </div>
-          )}
-
-          {section === 'minigame' && (
-            <div className="minigame-soon">
-              <div className="minigame-soon__badge">🎮 PRÓXIMAMENTE</div>
-              <h3>¡Nuevo minijuego 3D en desarrollo!</h3>
-              <p>
-                Mientras tanto, podés subirte al <strong>trampolín</strong> para
-                hacer un <strong>súper salto</strong> y explorar la oficina
-                desde las alturas.
-              </p>
             </div>
           )}
         </div>

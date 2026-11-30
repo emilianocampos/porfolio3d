@@ -7,12 +7,14 @@ import {
   TRAMPOLINE,
   ZONES,
 } from '../../data/portfolioData';
+import type { RobotRunScore } from '../../hooks/useRobotRunLeaderboard';
 import { PatrolDrone } from './PatrolDrone';
 
 interface WorldMapProps {
   activeZone: InteractiveZone | null;
   resetSignal: number;
   likesCount: number;
+  topScores: RobotRunScore[];
   onOpenPressImage: (imageUrl: string) => void;
 }
 
@@ -1252,10 +1254,126 @@ function SpawnTeleportPortal({ position }: { position: [number, number, number] 
   );
 }
 
+/** Live 3D LED Leaderboard Wall Board in the office showing RobotRun Top 7 */
+function RobotRunLeaderboardSign({
+  position,
+  topScores,
+}: {
+  position: [number, number, number];
+  topScores: RobotRunScore[];
+}) {
+  const { canvas, texture } = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 640;
+    c.height = 480;
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return { canvas: c, texture: t };
+  }, []);
+
+  useEffect(() => {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const grad = ctx.createLinearGradient(0, 0, 640, 480);
+    grad.addColorStop(0, '#090d16');
+    grad.addColorStop(1, '#111827');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 640, 480);
+
+    // Glowing cyan/gold outer border
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 7;
+    ctx.strokeRect(14, 14, 612, 452);
+
+    // Header
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#facc15';
+    ctx.font = '900 32px system-ui, -apple-system, sans-serif';
+    ctx.fillText('🏆  ROBOTRUN · TOP 7', 320, 56);
+
+    // Subtle divider
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+    ctx.fillRect(42, 88, 556, 2);
+
+    // 7 rows
+    for (let i = 0; i < 7; i++) {
+      const y = 122 + i * 48;
+      const entry = topScores[i];
+
+      // Row pill background
+      ctx.fillStyle =
+        i === 0
+          ? 'rgba(250, 204, 21, 0.14)'
+          : i % 2 === 0
+            ? 'rgba(30, 41, 59, 0.62)'
+            : 'rgba(15, 23, 42, 0.52)';
+      ctx.beginPath();
+      ctx.roundRect(38, y - 20, 564, 40, 10);
+      ctx.fill();
+
+      // Rank badge
+      ctx.textAlign = 'left';
+      ctx.font = '900 22px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle =
+        i === 0 ? '#facc15' : i === 1 ? '#e2e8f0' : i === 2 ? '#fb923c' : '#38bdf8';
+      const rankLabel = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
+      ctx.fillText(rankLabel, 54, y + 1);
+
+      // Player name (high-contrast crisp white for both real players & empty slots)
+      ctx.fillStyle = entry ? '#ffffff' : '#e2e8f0';
+      ctx.font = entry
+        ? '800 22px system-ui, -apple-system, sans-serif'
+        : '700 20px system-ui, -apple-system, sans-serif';
+      const displayName = entry
+        ? entry.player_name.length > 22
+          ? `${entry.player_name.slice(0, 21)}…`
+          : entry.player_name
+        : 'Disponible · ¡Jugá!';
+      ctx.fillText(displayName, 108, y + 1);
+
+      // High score
+      ctx.textAlign = 'right';
+      ctx.fillStyle = entry ? '#67e8f9' : '#cbd5e1';
+      ctx.font = '900 23px "Consolas", monospace';
+      ctx.fillText(entry ? `${entry.best_score} pts` : '---', 586, y + 1);
+    }
+
+    texture.needsUpdate = true;
+  }, [canvas, texture, topScores]);
+
+  useEffect(() => {
+    return () => {
+      texture.dispose();
+    };
+  }, [texture]);
+
+  return (
+    <group position={position}>
+      <mesh>
+        <boxGeometry args={[4.45, 3.35, 0.16]} />
+        <meshStandardMaterial color="#0f172a" metalness={0.65} roughness={0.3} />
+      </mesh>
+      <mesh position={[0, 0, 0.086]}>
+        <planeGeometry args={[4.22, 3.15]} />
+        <meshStandardMaterial
+          map={texture}
+          emissiveMap={texture}
+          emissive="#ffffff"
+          emissiveIntensity={0.82}
+          roughness={0.2}
+        />
+      </mesh>
+    </group>
+  );
+}
+
 export function WorldMap({
   activeZone,
   resetSignal,
   likesCount,
+  topScores,
   onOpenPressImage,
 }: WorldMapProps) {
   return (
@@ -1454,6 +1572,9 @@ export function WorldMap({
 
       {/* === CONTADOR DE ME GUSTA EN LA PARED (al lado de Contacto) === */}
       <DigitalLikeCounter position={[10.8, 4.15, -11.58]} likesCount={likesCount} />
+
+      {/* === TABLERO LED TOP 7 DE ROBOTRUN EN LA PARED (Back-Right) === */}
+      <RobotRunLeaderboardSign position={[16.2, 3.65, -11.58]} topScores={topScores} />
 
       {/* Pedestal interactivo para dejar Me Gusta */}
       <group position={[8.8, 0, -9.2]}>
