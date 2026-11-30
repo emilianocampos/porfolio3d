@@ -39,6 +39,15 @@ const CINEMA_SHOTS: CameraShot[] = [
     toLook: [-16.6, 4.18, -1.0],
     verticalPullback: 1.15,
   },
+  // 2B. Hero showcase push-in on the 3D AI Secretary Robot with its "🤖 SECRETARIO IA" label (3.6s)
+  {
+    duration: 3.6,
+    fromPos: [-3.1, 2.35, -4.2],
+    toPos: [-4.25, 2.1, -5.55],
+    fromLook: [-4.55, 1.85, -9.85],
+    toLook: [-4.55, 1.9, -9.85],
+    verticalPullback: 1.18,
+  },
   // 3A. Slow push-in & hold right on "EMILIANO CAMPOS" hero sign (2.6s)
   {
     duration: 2.6,

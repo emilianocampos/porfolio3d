@@ -5,16 +5,24 @@ import { grabState, mobileInput, resetMobileInput } from '../../state/inputState
 
 interface MobileControlsProps {
   activeZone: InteractiveZone | null;
+  nearCV: boolean;
+  nearAssistant: boolean;
   modalOpen: boolean;
   onOpenSection: (id: ZoneId) => void;
+  onOpenCV: () => void;
+  onOpenAssistant: () => void;
 }
 
 const MAX_RADIUS = 44;
 
 export function MobileControls({
   activeZone,
+  nearCV,
+  nearAssistant,
   modalOpen,
   onOpenSection,
+  onOpenCV,
+  onOpenAssistant,
 }: MobileControlsProps) {
   const baseRef = useRef<HTMLDivElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
@@ -142,6 +150,38 @@ export function MobileControls({
           >
             <Hand size={22} />
             <span>Abrir</span>
+          </button>
+        )}
+
+        {!activeZone && nearCV && (
+          <button
+            type="button"
+            className="mobile-action-btn mobile-action-btn--interact"
+            style={{ ['--zone-color' as string]: '#38bdf8' }}
+            onPointerDown={(e) => {
+              e.stopPropagation();
+              onOpenCV();
+            }}
+            aria-label="Ver currículum vitae"
+          >
+            <Hand size={22} />
+            <span>Ver CV</span>
+          </button>
+        )}
+
+        {!activeZone && !nearCV && nearAssistant && (
+          <button
+            type="button"
+            className="mobile-action-btn mobile-action-btn--interact"
+            style={{ ['--zone-color' as string]: '#a855f7' }}
+            onPointerDown={(e) => {
+              e.stopPropagation();
+              onOpenAssistant();
+            }}
+            aria-label="Hablar con Secretario IA"
+          >
+            <Hand size={22} />
+            <span>Hablar IA</span>
           </button>
         )}
 

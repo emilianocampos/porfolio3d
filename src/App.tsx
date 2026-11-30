@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Download, SkipForward, Square, Video, X } from 'lucide-react';
+import { Download, ExternalLink, FileText, SkipForward, Square, Video, X } from 'lucide-react';
 import { type InteractiveZone, ZONES, type ZoneId } from './data/portfolioData';
 import { grabState, navigationState, realtimeEvents } from './state/inputState';
 import { useRealtimeOffice } from './hooks/useRealtimeOffice';
@@ -13,7 +13,9 @@ import { MobileControls } from './components/ui/MobileControls';
 import { MobileTour, shouldAutoOpenMobileTour } from './components/ui/MobileTour';
 import { OfficeChat } from './components/ui/OfficeChat';
 import { RealtimeWaypoints } from './components/ui/RealtimeWaypoints';
+import { SecretaryModal } from './components/ui/SecretaryModal';
 import { SectionModal } from './components/ui/SectionModal';
+import { StickRun3D } from './components/minigame/StickRun3D';
 
 function hasReviewQueryParam(): boolean {
   if (typeof window === 'undefined') return false;
@@ -42,11 +44,26 @@ function hasAutoRecordParam(): boolean {
   return params.get('record') === '1';
 }
 
+function hasRobotRunVideoParam(): boolean {
+  if (typeof window === 'undefined') return false;
+  const params = new URLSearchParams(window.location.search);
+  const v = params.get('robotrun-video');
+  return v === '1' || v === '9:16' || v === 'vertical';
+}
+
+function hasVerticalRobotRunVideoParam(): boolean {
+  if (typeof window === 'undefined') return false;
+  const params = new URLSearchParams(window.location.search);
+  const v = params.get('robotrun-video');
+  const ratio = params.get('ratio');
+  return v === '9:16' || v === 'vertical' || ratio === '9:16' || ratio === 'vertical';
+}
+
 const INTRO_SEEN_KEY = 'portfolio_3d_intro_seen_v1';
 
 function shouldPlayIntro(): boolean {
   if (typeof window === 'undefined') return false;
-  if (hasReviewQueryParam() || hasCinemaQueryParam()) return false;
+  if (hasReviewQueryParam() || hasCinemaQueryParam() || hasRobotRunVideoParam()) return false;
   try {
     return window.localStorage.getItem(INTRO_SEEN_KEY) !== '1';
   } catch {
@@ -58,9 +75,14 @@ export default function App() {
   const initialReviewOpen = hasReviewQueryParam();
   const [cinemaRecording, setCinemaRecording] = useState(() => hasCinemaQueryParam());
   const [introActive, setIntroActive] = useState(() => shouldPlayIntro());
+  const [robotRunVideoMode, setRobotRunVideoMode] = useState(() => hasRobotRunVideoParam());
+  const isVerticalRobotRunVideo = robotRunVideoMode && hasVerticalRobotRunVideoParam();
   const cinemaMode = cinemaRecording || introActive;
-  const isVerticalCinema = cinemaRecording && hasVerticalCinemaParam();
+  const isVerticalCinema =
+    (cinemaRecording && hasVerticalCinemaParam()) || isVerticalRobotRunVideo;
   const [activeZone, setActiveZone] = useState<InteractiveZone | null>(null);
+  const [nearCV, setNearCV] = useState(false);
+  const [nearAssistant, setNearAssistant] = useState(false);
   const [openSection, setOpenSection] = useState<ZoneId | null>(
     initialReviewOpen ? 'reviews' : null
   );
@@ -70,6 +92,8 @@ export default function App() {
     () => !initialReviewOpen && !hasCinemaQueryParam() && shouldAutoOpenMobileTour()
   );
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+  const [cvModalOpen, setCvModalOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [isExportingVideo, setIsExportingVideo] = useState(false);
   const [exportProgressSec, setExportProgressSec] = useState(0);
@@ -77,21 +101,21 @@ export default function App() {
   const [audioMuted, setAudioMuted] = useState(false);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const welcomeAudioRef = useRef<HTMLAudioElement | null>(null);
+  const introActiveRef = useRef(introActive);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const exportTimerRef = useRef<number | null>(null);
-  const anyOverlayOpen = openSection !== null || lightboxImage !== null;
+  const anyOverlayOpen =
+    openSection !== null || lightboxImage !== null || cvModalOpen || assistantOpen;
   const hideUi = anyOverlayOpen || cinemaMode;
 
-  // Welcome ElevenLabs voiceover: plays once per session with mobile autoplay-unlock fallback
+  useEffect(() => {
+    introActiveRef.current = introActive;
+  }, [introActive]);
+
+  // Welcome ElevenLabs voiceover: plays automatically with the intro video and stops immediately if skipped
   useEffect(() => {
     if (cinemaRecording) return;
     const WELCOME_SESSION_KEY = 'portfolio_welcome_played_v1';
-    let alreadyPlayed = false;
-    try {
-      alreadyPlayed = window.sessionStorage.getItem(WELCOME_SESSION_KEY) === '1';
-    } catch {
-      alreadyPlayed = false;
-    }
 
     const audio = new Audio('/audio/welcome.mp3');
     audio.preload = 'auto';
@@ -106,8 +130,13 @@ export default function App() {
     audio.addEventListener('play', handlePlay);
 
     let unlocked = false;
-    const tryPlayOnce = () => {
-      if (unlocked || alreadyPlayed || audio.muted) return;
+    const cleanupUnlockListeners = () => {
+      window.removeEventListener('pointerdown', handleUnlockGesture, true);
+      window.removeEventListener('keydown', handleUnlockGesture, true);
+    };
+
+    const tryPlayIntroVoice = () => {
+      if (unlocked || audio.muted || !introActiveRef.current) return;
       audio
         .play()
         .then(() => {
@@ -117,23 +146,42 @@ export default function App() {
           } catch {
             // ignore storage errors
           }
-          window.removeEventListener('pointerdown', tryPlayOnce, true);
-          window.removeEventListener('keydown', tryPlayOnce, true);
+          cleanupUnlockListeners();
         })
         .catch(() => {
-          // Autoplay blocked until first user tap/keypress — listeners stay active
+          // Autoplay blocked until first user tap/keypress — listeners stay active while intro is running
         });
     };
 
-    if (!alreadyPlayed) {
-      tryPlayOnce();
-      window.addEventListener('pointerdown', tryPlayOnce, true);
-      window.addEventListener('keydown', tryPlayOnce, true);
+    const handleUnlockGesture = (ev: Event) => {
+      if (!introActiveRef.current) {
+        cleanupUnlockListeners();
+        return;
+      }
+      // If user clicked the "Saltar intro" button or pressed Escape/Space/Enter to skip, don't start voice
+      const target = ev.target as HTMLElement | null;
+      if (target?.closest('.intro-skip-btn')) {
+        cleanupUnlockListeners();
+        return;
+      }
+      if (
+        ev instanceof KeyboardEvent &&
+        (ev.code === 'Escape' || ev.code === 'Space' || ev.code === 'Enter')
+      ) {
+        cleanupUnlockListeners();
+        return;
+      }
+      tryPlayIntroVoice();
+    };
+
+    if (introActiveRef.current) {
+      tryPlayIntroVoice();
+      window.addEventListener('pointerdown', handleUnlockGesture, true);
+      window.addEventListener('keydown', handleUnlockGesture, true);
     }
 
     return () => {
-      window.removeEventListener('pointerdown', tryPlayOnce, true);
-      window.removeEventListener('keydown', tryPlayOnce, true);
+      cleanupUnlockListeners();
       audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('pause', handlePause);
       audio.removeEventListener('play', handlePlay);
@@ -364,8 +412,15 @@ export default function App() {
   }, []);
 
   const handleFinishIntro = useCallback(() => {
+    introActiveRef.current = false;
+    if (welcomeAudioRef.current) {
+      welcomeAudioRef.current.pause();
+      welcomeAudioRef.current.currentTime = 0;
+    }
+    setAudioPlaying(false);
     try {
       window.localStorage.setItem(INTRO_SEEN_KEY, '1');
+      window.sessionStorage.setItem('portfolio_welcome_played_v1', '1');
     } catch {
       // ignore storage errors
     }
@@ -395,6 +450,12 @@ export default function App() {
       } else if (e.code === 'Escape' && cinemaRecording) {
         e.preventDefault();
         setCinemaRecording(false);
+      } else if (e.code === 'Escape' && assistantOpen) {
+        e.preventDefault();
+        setAssistantOpen(false);
+      } else if (e.code === 'Escape' && cvModalOpen) {
+        e.preventDefault();
+        setCvModalOpen(false);
       } else if (e.code === 'Escape' && lightboxImage) {
         e.preventDefault();
         setLightboxImage(null);
@@ -402,6 +463,12 @@ export default function App() {
         e.preventDefault();
         setOpenReviewForm(false);
         setOpenSection(activeZone.id);
+      } else if (e.code === 'KeyE' && nearCV && !hideUi) {
+        e.preventDefault();
+        setCvModalOpen(true);
+      } else if (e.code === 'KeyE' && nearAssistant && !hideUi) {
+        e.preventDefault();
+        setAssistantOpen(true);
       } else if (e.code === 'Escape' && openSection) {
         e.preventDefault();
         setOpenSection(null);
@@ -418,8 +485,12 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
     activeZone,
+    nearCV,
+    nearAssistant,
     openSection,
     lightboxImage,
+    cvModalOpen,
+    assistantOpen,
     introActive,
     cinemaRecording,
     chatOpen,
@@ -427,6 +498,24 @@ export default function App() {
     handleResetProps,
     handleFinishIntro,
   ]);
+
+  if (robotRunVideoMode) {
+    return (
+      <main className={`app-root ${isVerticalRobotRunVideo ? 'app-root--vertical-9-16' : ''}`}>
+        <StickRun3D
+          account={robotRunAccount}
+          topScores={topScores}
+          videoShowcaseMode
+          autoRecord={hasAutoRecordParam()}
+          verticalVideo={isVerticalRobotRunVideo}
+          onAuth={authenticateRobotRun}
+          onLogout={logoutRobotRun}
+          onSubmitScore={submitScore}
+          onClose={() => setRobotRunVideoMode(false)}
+        />
+      </main>
+    );
+  }
 
   return (
     <main className={`app-root ${isVerticalCinema ? 'app-root--vertical-9-16' : ''}`}>
@@ -446,8 +535,12 @@ export default function App() {
         localChatBubble={localChatBubble}
         remoteChatBubbles={remoteChatBubbles}
         onZoneChange={setActiveZone}
+        onNearCVChange={setNearCV}
+        onNearAssistantChange={setNearAssistant}
         onArriveAutoWalk={handleArriveAutoWalk}
         onOpenPressImage={setLightboxImage}
+        onOpenCV={() => setCvModalOpen(true)}
+        onOpenAssistant={() => setAssistantOpen(true)}
         onCinemaLoopRestart={() => setResetPropsSignal((n) => n + 1)}
         onCinemaComplete={handleFinishIntro}
       />
@@ -513,6 +606,8 @@ export default function App() {
       {!cinemaMode && (
         <HUD
           activeZone={activeZone}
+          nearCV={nearCV}
+          nearAssistant={nearAssistant}
           modalOpen={anyOverlayOpen}
           onlineCount={onlineCount}
           onNavigateZone={handleNavigateZone}
@@ -520,6 +615,8 @@ export default function App() {
             setOpenReviewForm(false);
             setOpenSection(id);
           }}
+          onOpenCV={() => setCvModalOpen(true)}
+          onOpenAssistant={() => setAssistantOpen(true)}
           onResetProps={handleResetProps}
           onOpenTour={() => setTourOpen(true)}
           onSendEmote={sendEmote}
@@ -550,14 +647,77 @@ export default function App() {
 
       <MobileControls
         activeZone={activeZone}
+        nearCV={nearCV}
+        nearAssistant={nearAssistant}
         modalOpen={hideUi}
         onOpenSection={(id) => {
           setOpenReviewForm(false);
           setOpenSection(id);
         }}
+        onOpenCV={() => setCvModalOpen(true)}
+        onOpenAssistant={() => setAssistantOpen(true)}
       />
 
       <MobileTour open={tourOpen && !hideUi} onClose={() => setTourOpen(false)} />
+
+      <SecretaryModal
+        open={assistantOpen}
+        visitorName={robotRunAccount?.playerName ?? null}
+        onClose={() => setAssistantOpen(false)}
+        onNavigateZone={handleNavigateZone}
+        onOpenCV={() => setCvModalOpen(true)}
+      />
+
+      {cvModalOpen && (
+        <div
+          className="lightbox-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Currículum Vitae de Emiliano Campos"
+          onClick={() => setCvModalOpen(false)}
+        >
+          <div className="cv-viewer-modal" onClick={(e) => e.stopPropagation()}>
+            <header className="cv-viewer-header">
+              <div className="cv-viewer-title">
+                <FileText size={18} />
+                <span>Currículum Vitae — Emiliano Campos</span>
+              </div>
+              <div className="cv-viewer-actions">
+                <a
+                  href="/cv-emiliano-campos.pdf"
+                  download="CV-Emiliano-Campos.pdf"
+                  className="cv-viewer-btn cv-viewer-btn--primary"
+                >
+                  <Download size={15} />
+                  <span>Descargar PDF</span>
+                </a>
+                <a
+                  href="/cv-emiliano-campos.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cv-viewer-btn"
+                >
+                  <ExternalLink size={15} />
+                  <span>Abrir aparte</span>
+                </a>
+                <button
+                  type="button"
+                  className="cv-viewer-close"
+                  onClick={() => setCvModalOpen(false)}
+                  aria-label="Cerrar currículum"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+            </header>
+            <iframe
+              src="/cv-emiliano-campos.pdf#view=FitH"
+              title="Currículum Vitae de Emiliano Campos"
+              className="cv-viewer-iframe"
+            />
+          </div>
+        </div>
+      )}
 
       {lightboxImage && (
         <div

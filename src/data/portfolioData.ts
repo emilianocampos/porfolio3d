@@ -73,7 +73,7 @@ export interface ProjectItem {
   tags: string[];
   gradient: string;
   imageUrl?: string;
-  demoUrl: string;
+  demoUrl?: string;
   repoUrl?: string;
 }
 
@@ -249,7 +249,7 @@ export const BOX_OBSTACLES: BoxObstacle[] = [
 export const CREATOR_INFO = {
   niche: 'Fútbol · Entretenimiento y Comunidad',
   totalAudience: '+182.000',
-  bio: 'Creo videos y contenido diario del nicho fútbol para Facebook, TikTok, Instagram y YouTube, construyendo una comunidad activa de más de 182 mil personas.',
+  bio: 'Creo y edito videos y contenido diario del nicho fútbol para Facebook, TikTok, Instagram y YouTube, construyendo una comunidad activa de más de 182 mil personas.',
   socials: [
     {
       id: 'facebook',
@@ -257,7 +257,7 @@ export const CREATOR_INFO = {
       followers: '140.000',
       label: 'Seguidores · Comunidad',
       color: '#1877f2',
-      url: 'https://www.facebook.com/',
+      url: 'https://www.facebook.com/cpjmsec/',
     },
     {
       id: 'tiktok',
@@ -273,7 +273,7 @@ export const CREATOR_INFO = {
       followers: '17.000',
       label: 'Seguidores',
       color: '#e1306c',
-      url: 'https://www.instagram.com/',
+      url: 'https://www.instagram.com/elbananolaa/',
     },
     {
       id: 'youtube',
@@ -281,7 +281,7 @@ export const CREATOR_INFO = {
       followers: '759',
       label: 'Suscriptores',
       color: '#ef4444',
-      url: 'https://www.youtube.com/',
+      url: 'https://www.youtube.com/@elbananola',
     },
   ] as CreatorSocial[],
 };
@@ -303,6 +303,69 @@ export const PROJECTS: ProjectItem[] = [
     gradient: 'linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%)',
     imageUrl: '/projects/mambaqr.png',
     demoUrl: 'https://mambaqr.vercel.app/',
+  },
+  {
+    id: 'proj-carrito-takeaway',
+    title: 'Carrito Take-Away · Carta Digital & Comandera',
+    description:
+      'Plataforma SaaS multi-tenant para carritos de comida y food trucks. Permite comprar directo desde la carta digital móvil sin apps, ver el estado del pedido en tiempo real, operar una comandera táctil en vivo para la cocina y recibir notificaciones instantáneas de cada pedido y pago online en el panel administrador.',
+    tags: [
+      'SaaS Multi-Tenant',
+      'Carta Digital',
+      'Comandera en Vivo',
+      'Estado en Tiempo Real',
+      'Mercado Pago',
+      'Panel Admin',
+    ],
+    gradient: 'linear-gradient(135deg, #6366f1 0%, #38bdf8 100%)',
+    imageUrl: '/projects/carrito-takeaway.jpg',
+    demoUrl: 'https://carrito-carta-digital.vercel.app/',
+  },
+  {
+    id: 'proj-mambagym',
+    title: 'MambaGym · Gestión de Gimnasios & Tienda Online',
+    description:
+      'Aplicación SaaS multi-tenant para gimnasios que permite administrar alumnos, cupos de clases, rutinas con IA y cobros por Mercado Pago, con una tienda online incluida y portal móvil personalizable con los colores de cada marca.',
+    tags: [
+      'SaaS Gimnasios',
+      'Alumnos & Clases',
+      'Tienda Online',
+      'Rutinas IA',
+      'Mercado Pago',
+    ],
+    gradient: 'linear-gradient(135deg, #65a30d 0%, #a3e635 100%)',
+    imageUrl: '/projects/mambagym.png',
+    demoUrl: 'https://mambagym.vercel.app/',
+  },
+  {
+    id: 'proj-mitienda-ropa',
+    title: 'MiTienda · E-Commerce de Ropa Urbana',
+    description:
+      'Tienda online completa de indumentaria urbana con buscador en tiempo real, categorías, liquidaciones, sección "Comprá el Outfit", carrito de compras, panel administrador y atención directa por WhatsApp.',
+    tags: ['E-Commerce Ropa', 'Catálogo', 'Comprá el Outfit', 'Panel Admin', 'WhatsApp'],
+    gradient: 'linear-gradient(135deg, #dc2626 0%, #111827 100%)',
+    imageUrl: '/projects/mitienda-ropa.jpg',
+    demoUrl: 'https://e-commerce-k-opal.vercel.app/',
+  },
+  {
+    id: 'proj-psicologa',
+    title: 'Web Profesional de Psicología',
+    description:
+      'Página web dedicada para profesional de psicología clínica con diseño cálido y confiable, detalle de servicios y áreas de atención, testimonios, botón directo a WhatsApp y formulario de contacto por email para agendar sesiones.',
+    tags: ['Salud & Bienestar', 'Turnos', 'WhatsApp', 'Formulario Email', 'Responsive'],
+    gradient: 'linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)',
+    imageUrl: '/projects/psicologa.jpg',
+    demoUrl: 'https://psicologa.emixion17.workers.dev/',
+  },
+  {
+    id: 'proj-abogado',
+    title: 'Estudio Jurídico · Web para Abogados',
+    description:
+      'Sitio web institucional sobrio y elegante para estudio jurídico y abogados, con presentación de áreas legales, equipo profesional, blog informativo y agenda rápida de consultas.',
+    tags: ['Estudio Jurídico', 'Landing Profesional', 'Consultas', 'UI/UX', 'Responsive'],
+    gradient: 'linear-gradient(135deg, #a16207 0%, #1f2937 100%)',
+    imageUrl: '/projects/abogado.jpg',
+    demoUrl: 'https://abogado.emixion17.workers.dev/',
   },
   {
     id: 'proj-cukinails',
@@ -381,14 +444,14 @@ export const SKILLS_GROUPS: SkillGroup[] = [
 
 export const ABOUT_INFO = {
   name: 'Emiliano Campos',
-  role: 'Product-Minded Frontend / Full-Stack Developer · React, TypeScript, Next.js & Three.js',
-  bio: 'Soy desarrollador web con +2 años de experiencia creando aplicaciones, dashboards, e-commerce y sistemas a medida pensados primero desde el usuario y el negocio. Combino desarrollo técnico con visión de producto, UX orientado a conversión y experiencia real haciendo crecer comunidades digitales.',
+  role: 'Creo páginas web, tiendas online y sistemas a medida para negocios y empresas',
+  bio: '¡Hola! Ayudo a emprendedores, comercios, profesionales y empresas a tener su propia página web, tienda online o sistema de gestión (cartas digitales, turnos, administración de gimnasios y cobros online con Mercado Pago) para ahorrar tiempo, verse más profesionales y vender más por internet. Además, soy desarrollador web Frontend / Full-Stack con +2 años de experiencia creando software moderno y rápido.',
   highlights: [
-    '💻 +2 años en GearthLogic creando apps web, dashboards administrativos, APIs REST y un plugin de E-Commerce a medida (WordPress / PHP) con carrito, checkout y pasarela de pagos reales.',
-    '🚀 Productos propios en producción: MambaQR (menú digital con IA, pedidos en mesa, fidelidad y Mercado Pago), Klonfark (e-commerce de ropa y suplementos), Cuki Nails y este Portfolio 3D multijugador.',
-    '🐾 Impacto social y medios: creé Mascotas Trelew, red comunitaria gratuita y geolocalizada destacada en Diario El Chubut, Diario Jornada, LU20 Radio Chubut y Radio 3.',
-    '⚽ Creador de contenido & Growth: construí una comunidad orgánica de +182.000 seguidores en fútbol entre Facebook, TikTok, Instagram y YouTube.',
-    '🌎 Desde Trelew, Chubut (Argentina) para todo el mundo · Inglés B2 · Abierto a equipos tech y proyectos web para negocios y empresas.',
+    '🛍️ Soluciones reales para negocios: creé cartas digitales con pedidos y comandera en tiempo real (MambaQR y Carrito Take-Away), sistemas para gimnasios (MambaGym), tiendas de ropa online (MiTienda y Klonfark) y webs para profesionales (psicología, abogacía y estética).',
+    '💻 +2 años de experiencia profesional en GearthLogic desarrollando aplicaciones web, paneles de administración y sistemas de cobro online a medida.',
+    '🐾 Impacto en la comunidad y medios: creé Mascotas Trelew, una app gratuita para reunir mascotas perdidas destacada en Diario El Chubut, Diario Jornada, LU20 Radio Chubut y Radio 3.',
+    '🎬 Creador de contenido: creo y edito videos para una comunidad orgánica de +182.000 seguidores entre Facebook, TikTok, Instagram y YouTube.',
+    '🌎 Desde Trelew, Chubut (Argentina) para todo el mundo · Inglés B2 · Disponible para proyectos freelance y equipos de tecnología.',
   ],
   press: [
     'Diario El Chubut',
@@ -417,7 +480,7 @@ export const CONTACT_INFO = {
   whatsapp: 'https://wa.me/5492804198600?text=Hola%20Emi!%20Vi%20tu%20portfolio%203D%20y%20tengo%20un%20proyecto%20en%20mente',
   cvUrl: '/cv-emiliano-campos.pdf',
   github: 'https://github.com/emilianocampos',
-  linkedin: 'https://linkedin.com/in/emilianocampos',
+  linkedin: 'https://www.linkedin.com/in/emiliano-campos/',
   location: 'Trelew, Chubut, Argentina (Remoto)',
 };
 

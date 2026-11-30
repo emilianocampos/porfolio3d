@@ -207,15 +207,27 @@ export function SectionModal({
                       ))}
                     </div>
                     <div className="project-card__actions">
-                      <a
-                        href={project.demoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn btn--primary"
-                      >
-                        <ExternalLink size={15} />
-                        Ver Web en Vivo
-                      </a>
+                      {project.demoUrl ? (
+                        <a
+                          href={project.demoUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn btn--primary"
+                        >
+                          <ExternalLink size={15} />
+                          Ver Web en Vivo
+                        </a>
+                      ) : (
+                        <a
+                          href={`https://wa.me/5492804198600?text=${encodeURIComponent(`Hola Emi! Quiero conocer más sobre ${project.title}`)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn btn--primary"
+                        >
+                          <ExternalLink size={15} />
+                          Pedir Demo
+                        </a>
+                      )}
                       {project.repoUrl && (
                         <a
                           href={project.repoUrl}
@@ -357,7 +369,7 @@ export function SectionModal({
                   {String(Math.max(0, likesCount)).padStart(5, '0')}
                 </div>
                 <span className="likes-digital-board__hint">
-                  Cada Me Gusta actualiza al instante el tablero LED en la pared 3D
+                  Si te gustó mi página web, dejámelo saber con tu Me Gusta ❤️
                 </span>
               </div>
 

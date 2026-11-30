@@ -85,7 +85,7 @@ RETURNS TABLE (
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
-AS $$
+AS $fn$
 DECLARE
   v_token text := trim(coalesce(p_auth_token, ''));
   v_account public.robotrun_scores%ROWTYPE;
@@ -100,7 +100,7 @@ BEGIN
     RAISE EXCEPTION 'EMPTY_MESSAGE';
   END IF;
 
-  IF v_color !~ '^#[0-9a-fA-F]{3,8}$' THEN
+  IF left(v_color, 1) <> '#' OR char_length(v_color) NOT IN (4, 7, 9) THEN
     v_color := '#38bdf8';
   END IF;
 
@@ -164,15 +164,15 @@ BEGIN
     office_chat_messages.created_at;
 
   -- Retención automática: mantener los últimos 150 mensajes para que escale rápido
-  DELETE FROM public.office_chat_messages
-  WHERE id IN (
+  DELETE FROM public.office_chat_messages m_del
+  WHERE m_del.id IN (
     SELECT m.id
     FROM public.office_chat_messages m
     ORDER BY m.created_at DESC
     OFFSET 150
   );
 END;
-$$;
+$fn$;
 
 -- 4. Extender public.reviews para vincular reseñas a la Cuenta Única (robotrun_scores)
 ALTER TABLE public.reviews

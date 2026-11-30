@@ -3336,3 +3336,326 @@ kbd {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ================= INTERACTIVE 3D CV VIEWER MODAL ================= */
+.cv-viewer-modal {
+  width: min(920px, 94vw);
+  height: min(88vh, 860px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(15, 23, 42, 0.96);
+  box-shadow: 0 24px 64px rgba(2, 6, 23, 0.8);
+  overflow: hidden;
+  color: #f8fafc;
+}
+
+.cv-viewer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(30, 41, 59, 0.85);
+}
+
+.cv-viewer-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.cv-viewer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cv-viewer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.8);
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cv-viewer-btn--primary {
+  border-color: transparent;
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  color: #ffffff;
+}
+
+.cv-viewer-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.cv-viewer-close:hover {
+  background: rgba(148, 163, 184, 0.2);
+  color: #ffffff;
+}
+
+.cv-viewer-iframe {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: #1e293b;
+}
+
+
+/* ================= AI SECRETARY ROBOT MODAL ================= */
+.secretary-modal {
+  width: min(580px, 94vw);
+  height: min(680px, 86vh);
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  border: 1px solid rgba(168, 85, 247, 0.48);
+  background: rgba(15, 23, 42, 0.96);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 64px rgba(2, 6, 23, 0.85);
+  overflow: hidden;
+  color: #f8fafc;
+}
+
+.secretary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(168, 85, 247, 0.22));
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.secretary-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.secretary-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0284c7, #a855f7);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.secretary-header h2 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.secretary-header span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  color: #cbd5e1;
+}
+
+.secretary-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.secretary-msg {
+  max-width: 88%;
+  padding: 10px 13px;
+  border-radius: 14px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.secretary-msg p {
+  margin: 0;
+}
+
+.secretary-msg--assistant {
+  align-self: flex-start;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  color: #f1f5f9;
+}
+
+.secretary-msg--user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #0284c7, #6366f1);
+  color: #ffffff;
+}
+
+.secretary-msg--typing {
+  font-style: italic;
+  color: #94a3b8;
+}
+
+.secretary-action-btn {
+  margin-top: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  background: rgba(14, 165, 233, 0.18);
+  color: #7dd3fc;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.secretary-action-btn:hover {
+  background: rgba(14, 165, 233, 0.32);
+  color: #ffffff;
+}
+
+.secretary-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  background: rgba(15, 23, 42, 0.72);
+}
+
+.secretary-chips button {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(30, 41, 59, 0.8);
+  color: #cbd5e1;
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secretary-chips button:hover {
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.secretary-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(15, 23, 42, 0.98);
+}
+
+.secretary-input-bar input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(30, 41, 59, 0.85);
+  color: #f8fafc;
+  font-size: 0.85rem;
+}
+
+.secretary-input-bar input:focus {
+  outline: none;
+  border-color: #a855f7;
+}
+
+.secretary-mic-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.85);
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.secretary-mic-btn.listening {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+}
+
+.secretary-lead-form {
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  background: rgba(2, 6, 23, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.secretary-lead-form__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: #7dd3fc;
+}
+
+.secretary-lead-form__head button {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.secretary-lead-form input,
+.secretary-lead-form select,
+.secretary-lead-form textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  font-size: 0.82rem;
+  font-family: inherit;
+}
+
+.secretary-lead-ok {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #6ee7b7;
+  font-size: 0.82rem;
+  font-weight: 600;
+}

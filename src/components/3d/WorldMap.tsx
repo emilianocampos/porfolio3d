@@ -16,6 +16,8 @@ interface WorldMapProps {
   likesCount: number;
   topScores: RobotRunScore[];
   onOpenPressImage: (imageUrl: string) => void;
+  onOpenCV: () => void;
+  onOpenAssistant: () => void;
 }
 
 /**
@@ -730,6 +732,51 @@ function ProjectSlideshowTV({
           imageUrl: '/projects/mambaqr.png',
         },
         {
+          badge: 'SAAS MULTI-TENANT · FOOD TRUCKS',
+          title: 'Carrito Take-Away',
+          subtitle: 'Carta Digital · Comandera & Pagos en Tiempo Real',
+          url: 'carrito-carta-digital.vercel.app',
+          c1: '#6366f1',
+          c2: '#38bdf8',
+          imageUrl: '/projects/carrito-takeaway.jpg',
+        },
+        {
+          badge: 'SAAS PARA GIMNASIOS',
+          title: 'MambaGym',
+          subtitle: 'Alumnos · Clases · Rutinas IA · Tienda Online',
+          url: 'mambagym.vercel.app',
+          c1: '#65a30d',
+          c2: '#a3e635',
+          imageUrl: '/projects/mambagym.png',
+        },
+        {
+          badge: 'E-COMMERCE DE ROPA',
+          title: 'MiTienda Urbana',
+          subtitle: 'Catálogo · Comprá el Outfit · Panel Admin',
+          url: 'e-commerce-k-opal.vercel.app',
+          c1: '#dc2626',
+          c2: '#111827',
+          imageUrl: '/projects/mitienda-ropa.jpg',
+        },
+        {
+          badge: 'WEB PROFESIONAL · SALUD',
+          title: 'Psicología Clínica',
+          subtitle: 'Turnos · WhatsApp · Formulario de Contacto',
+          url: 'psicologa.emixion17.workers.dev',
+          c1: '#0284c7',
+          c2: '#38bdf8',
+          imageUrl: '/projects/psicologa.jpg',
+        },
+        {
+          badge: 'ESTUDIO JURÍDICO',
+          title: 'Web para Abogados',
+          subtitle: 'Asesoría Legal · Áreas · Consultas Online',
+          url: 'abogado.emixion17.workers.dev',
+          c1: '#a16207',
+          c2: '#1f2937',
+          imageUrl: '/projects/abogado.jpg',
+        },
+        {
           badge: 'LANDING PAGE · SALÓN DE UÑAS',
           title: 'Cuki Nails',
           subtitle: 'Home Studio · Galería · Reserva de Turnos',
@@ -1369,13 +1416,460 @@ function RobotRunLeaderboardSign({
   );
 }
 
+/** Interactive framed CV poster mounted on the white office pillar (click/tap to open full CV) */
+function ClickableCVBoard({
+  position,
+  rotationY = 0,
+  onOpenCV,
+}: {
+  position: [number, number, number];
+  rotationY?: number;
+  onOpenCV: () => void;
+}) {
+  const [hovered, setHovered] = useState(false);
+
+  const texture = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 700;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      // Crisp white paper sheet
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 512, 700);
+
+      // Dark navy modern CV header
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 512, 138);
+
+      // Cyan accent bar
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(0, 134, 512, 6);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 32px "Inter", "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('EMILIANO CAMPOS', 28, 56);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 18px "Inter", "Segoe UI", system-ui, sans-serif';
+      ctx.fillText('Frontend Developer · React & TypeScript', 28, 86);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 14px "Inter", "Segoe UI", system-ui, sans-serif';
+      ctx.fillText('Trelew, Chubut · LinkedIn · GitHub · Portfolio 3D', 28, 114);
+
+      // CV Section helper
+      const drawSection = (y: number, title: string, lines: string[]) => {
+        ctx.fillStyle = '#0284c7';
+        ctx.font = '800 17px "Inter", "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(title, 28, y);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(28, y + 8, 456, 2);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 15px "Inter", "Segoe UI", system-ui, sans-serif';
+        lines.forEach((line, idx) => {
+          ctx.fillText(line, 28, y + 32 + idx * 24);
+        });
+      };
+
+      drawSection(176, 'PERFIL PROFESIONAL', [
+        'Desarrollo aplicaciones web modernas, escalables y',
+        'experiencias interactivas 3D enfocadas en producto.',
+      ]);
+
+      drawSection(278, 'PROYECTOS DESTACADOS', [
+        '• MambaQR — Menús digitales con IA y QR',
+        '• Cuki Nails — Turnos online y gestión de clientes',
+        '• Mascotas Trelew — Red solidaria de adopción',
+        '• Klonfark — Plataforma web full-stack',
+      ]);
+
+      drawSection(430, 'TECNOLOGÍAS & SKILLS', [
+        'React · TypeScript · Next.js · Three.js · Tailwind',
+        'Node.js · PostgreSQL · Supabase · Git · UI/UX',
+      ]);
+
+      // Bottom interactive CTA button banner
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(24, 608, 464, 66);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(24, 608, 464, 66);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '800 22px "Inter", "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('📄 TOCÁ PARA VER MI CV', 256, 649);
+    }
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      texture.dispose();
+      document.body.style.cursor = 'auto';
+    };
+  }, [texture]);
+
+  return (
+    <group
+      position={position}
+      rotation={[0, rotationY, 0]}
+      onClick={(e) => {
+        e.stopPropagation();
+        onOpenCV();
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setHovered(true);
+        document.body.style.cursor = 'pointer';
+      }}
+      onPointerOut={() => {
+        setHovered(false);
+        document.body.style.cursor = 'auto';
+      }}
+    >
+      {/* Sleek dark frame with subtle hover glow */}
+      <mesh castShadow>
+        <boxGeometry args={[1.06, 1.44, 0.06]} />
+        <meshStandardMaterial
+          color={hovered ? '#0284c7' : '#0f172a'}
+          emissive={hovered ? '#38bdf8' : '#000000'}
+          emissiveIntensity={hovered ? 0.35 : 0}
+          metalness={0.45}
+          roughness={0.35}
+        />
+      </mesh>
+      {/* Crisp CV sheet surface */}
+      <mesh position={[0, 0, 0.036]}>
+        <planeGeometry args={[0.96, 1.34]} />
+        <meshStandardMaterial
+          map={texture}
+          emissiveMap={texture}
+          emissive="#ffffff"
+          emissiveIntensity={hovered ? 0.42 : 0.26}
+          roughness={0.25}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+/** Interactive 3D AI Secretary Robot NPC standing near the Contact / Reception area */
+function AISecretaryRobot({
+  position,
+  onOpenAssistant,
+}: {
+  position: [number, number, number];
+  onOpenAssistant: () => void;
+}) {
+  const [hovered, setHovered] = useState(false);
+  const bodyRef = useRef<THREE.Group>(null);
+  const rightArmRef = useRef<THREE.Mesh>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
+
+  const labelTex = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 128;
+    const ctx = c.getContext('2d');
+    if (ctx) {
+      ctx.clearRect(0, 0, 512, 128);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 6;
+      const r = 28;
+      ctx.beginPath();
+      ctx.moveTo(16 + r, 16);
+      ctx.lineTo(496 - r, 16);
+      ctx.quadraticCurveTo(496, 16, 496, 16 + r);
+      ctx.lineTo(496, 112 - r);
+      ctx.quadraticCurveTo(496, 112, 496 - r, 112);
+      ctx.lineTo(16 + r, 112);
+      ctx.quadraticCurveTo(16, 112, 16, 112 - r);
+      ctx.lineTo(16, 16 + r);
+      ctx.quadraticCurveTo(16, 16, 16 + r, 16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '900 38px "Inter", "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🤖 SECRETARIO IA', 256, 52);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 22px "Inter", "Segoe UI", system-ui, sans-serif';
+      ctx.fillText('Tocá o apretá [E] para hablar', 256, 90);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      labelTex.dispose();
+      document.body.style.cursor = 'auto';
+    };
+  }, [labelTex]);
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    if (bodyRef.current) {
+      bodyRef.current.position.y = Math.sin(t * 2.4) * 0.06;
+    }
+    if (rightArmRef.current) {
+      // Friendly wave animation
+      rightArmRef.current.rotation.z = hovered
+        ? -2.35 + Math.sin(t * 9) * 0.35
+        : -0.35 + Math.sin(t * 2.4) * 0.14;
+    }
+    if (ringRef.current) {
+      ringRef.current.rotation.z = t * 0.85;
+    }
+  });
+
+  return (
+    <group
+      position={position}
+      rotation={[0, 0.08, 0]}
+      onClick={(e) => {
+        e.stopPropagation();
+        onOpenAssistant();
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setHovered(true);
+        document.body.style.cursor = 'pointer';
+      }}
+      onPointerOut={() => {
+        setHovered(false);
+        document.body.style.cursor = 'auto';
+      }}
+    >
+      {/* Glowing holographic reception pad */}
+      <mesh position={[0, 0.03, 0]} receiveShadow>
+        <cylinderGeometry args={[0.92, 1.0, 0.06, 28]} />
+        <meshStandardMaterial color="#0f172a" metalness={0.55} roughness={0.35} />
+      </mesh>
+      <mesh ref={ringRef} position={[0, 0.068, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.76, 0.88, 32]} />
+        <meshStandardMaterial
+          color={hovered ? '#a855f7' : '#38bdf8'}
+          emissive={hovered ? '#a855f7' : '#38bdf8'}
+          emissiveIntensity={hovered ? 1.8 : 1.25}
+        />
+      </mesh>
+
+      {/* Floating AI Secretary Label */}
+      <sprite position={[0, 2.75, 0]} scale={[2.6, 0.65, 1]}>
+        <spriteMaterial map={labelTex} transparent depthTest={false} />
+      </sprite>
+
+      {/* Executive Robot Body */}
+      <group ref={bodyRef}>
+        {/* Legs */}
+        <mesh position={[-0.2, 0.42, 0]} castShadow>
+          <boxGeometry args={[0.24, 0.72, 0.28]} />
+          <meshStandardMaterial color="#1e293b" metalness={0.45} roughness={0.35} />
+        </mesh>
+        <mesh position={[0.2, 0.42, 0]} castShadow>
+          <boxGeometry args={[0.24, 0.72, 0.28]} />
+          <meshStandardMaterial color="#1e293b" metalness={0.45} roughness={0.35} />
+        </mesh>
+
+        {/* Sleek dark executive torso */}
+        <mesh position={[0, 1.15, 0]} castShadow>
+          <boxGeometry args={[0.78, 0.82, 0.48]} />
+          <meshStandardMaterial color="#0f172a" metalness={0.55} roughness={0.3} />
+        </mesh>
+        {/* White shirt V-front & glowing cyan tie */}
+        <mesh position={[0, 1.2, 0.245]}>
+          <planeGeometry args={[0.28, 0.48]} />
+          <meshStandardMaterial color="#f8fafc" roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 1.16, 0.255]}>
+          <boxGeometry args={[0.09, 0.36, 0.02]} />
+          <meshStandardMaterial
+            color="#38bdf8"
+            emissive="#38bdf8"
+            emissiveIntensity={0.85}
+          />
+        </mesh>
+
+        {/* Left arm holding a mini holographic tablet */}
+        <mesh position={[-0.52, 1.12, 0.08]} rotation={[0.35, 0, 0.12]} castShadow>
+          <boxGeometry args={[0.2, 0.66, 0.22]} />
+          <meshStandardMaterial color="#334155" metalness={0.4} roughness={0.35} />
+        </mesh>
+        <mesh position={[-0.54, 0.96, 0.34]} rotation={[-0.4, 0.2, 0]}>
+          <boxGeometry args={[0.34, 0.24, 0.03]} />
+          <meshStandardMaterial
+            color="#0284c7"
+            emissive="#38bdf8"
+            emissiveIntensity={0.95}
+          />
+        </mesh>
+
+        {/* Right waving arm */}
+        <mesh ref={rightArmRef} position={[0.52, 1.22, 0]} castShadow>
+          <boxGeometry args={[0.2, 0.66, 0.22]} />
+          <meshStandardMaterial color="#334155" metalness={0.4} roughness={0.35} />
+        </mesh>
+
+        {/* Head with glowing cyan/purple AI visor */}
+        <mesh position={[0, 1.86, 0]} castShadow>
+          <boxGeometry args={[0.64, 0.54, 0.54]} />
+          <meshStandardMaterial color="#f1f5f9" metalness={0.25} roughness={0.3} />
+        </mesh>
+        <mesh position={[0, 1.88, 0.28]}>
+          <boxGeometry args={[0.48, 0.22, 0.04]} />
+          <meshStandardMaterial
+            color="#020617"
+            emissive={hovered ? '#a855f7' : '#38bdf8'}
+            emissiveIntensity={1.2}
+          />
+        </mesh>
+        {/* Golden AI antenna */}
+        <mesh position={[0, 2.24, 0]}>
+          <cylinderGeometry args={[0.025, 0.025, 0.24, 8]} />
+          <meshStandardMaterial color="#94a3b8" metalness={0.8} roughness={0.2} />
+        </mesh>
+        <mesh position={[0, 2.38, 0]}>
+          <sphereGeometry args={[0.075, 14, 14]} />
+          <meshStandardMaterial
+            color="#facc15"
+            emissive="#facc15"
+            emissiveIntensity={1.4}
+          />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+/** Street-art black graffiti "CV" spray tag painted on the white pillar above the CV frame */
+function CVGraffitiTag({
+  position,
+  rotationY = 0,
+}: {
+  position: [number, number, number];
+  rotationY?: number;
+}) {
+  const tex = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 256;
+    const ctx = c.getContext('2d');
+    if (ctx) {
+      ctx.clearRect(0, 0, 512, 256);
+
+      // Subtle spray-paint mist halo
+      const grad = ctx.createRadialGradient(256, 128, 30, 256, 128, 170);
+      grad.addColorStop(0, 'rgba(15, 23, 42, 0.22)');
+      grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 256);
+
+      ctx.save();
+      ctx.translate(256, 132);
+      ctx.rotate(-0.08);
+      ctx.transform(1, 0, -0.22, 1, 0, 0);
+
+      // Bold graffiti outline & black fill
+      ctx.font = '900 italic 164px "Impact", "Arial Black", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = '#1e293b';
+      ctx.strokeText('CV', 5, 6);
+
+      ctx.fillStyle = '#09090b';
+      ctx.fillText('CV', 0, 0);
+
+      // Street-art inner highlight slash
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(248, 250, 252, 0.45)';
+      ctx.strokeText('CV', -3, -3);
+      ctx.restore();
+
+      // Spray paint drips & splatters
+      ctx.fillStyle = '#09090b';
+      const drips: Array<[number, number, number, number]> = [
+        [152, 182, 7, 44],
+        [198, 192, 5, 32],
+        [292, 186, 8, 52],
+        [342, 178, 6, 36],
+        [368, 168, 4, 24],
+      ];
+      for (const [dx, dy, w, h] of drips) {
+        ctx.fillRect(dx - w / 2, dy, w, h);
+        ctx.beginPath();
+        ctx.arc(dx, dy + h, w * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const splatters: Array<[number, number, number]> = [
+        [118, 86, 5],
+        [130, 74, 3],
+        [392, 92, 6],
+        [406, 110, 3.5],
+        [244, 54, 4],
+        [374, 196, 4.5],
+      ];
+      for (const [sx, sy, sr] of splatters) {
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      tex.dispose();
+    };
+  }, [tex]);
+
+  return (
+    <mesh position={position} rotation={[0, rotationY, 0]}>
+      <planeGeometry args={[1.05, 0.52]} />
+      <meshStandardMaterial map={tex} transparent roughness={0.7} depthWrite={false} />
+    </mesh>
+  );
+}
+
 export function WorldMap({
   activeZone,
   resetSignal,
   likesCount,
   topScores,
   onOpenPressImage,
+  onOpenCV,
+  onOpenAssistant,
 }: WorldMapProps) {
+  const backWallRef = useRef<THREE.Mesh>(null);
+  const leftWallRef = useRef<THREE.Mesh>(null);
+
+  // Smart Sims-style cutaway walls: auto-hide only the wall blocking the camera when orbiting outside/above
+  useFrame(({ camera }) => {
+    if (leftWallRef.current) {
+      leftWallRef.current.visible = camera.position.x > -14.8;
+    }
+    if (backWallRef.current) {
+      backWallRef.current.visible = camera.position.z > -10.2;
+    }
+  });
   return (
     <group>
       {/* === FLOOR & ARCHITECTURAL DIORAMA BASE (Expanded 37.6 x 29.2 Office) === */}
@@ -1468,12 +1962,12 @@ export function WorldMap({
         </mesh>
       </group>
 
-      {/* === CUTAWAY L-SHAPED GOOGLE CAMPUS WALLS === */}
-      <mesh position={[1.75, 3.0, -11.85]} receiveShadow castShadow>
+      {/* === CUTAWAY L-SHAPED GOOGLE CAMPUS WALLS (auto-hide when camera is behind them) === */}
+      <mesh ref={backWallRef} position={[1.75, 3.0, -11.85]} receiveShadow castShadow>
         <boxGeometry args={[37.9, 6.0, 0.4]} />
         <meshStandardMaterial color="#e8eef5" roughness={0.75} />
       </mesh>
-      <mesh position={[-16.85, 3.0, 2.55]} receiveShadow castShadow>
+      <mesh ref={leftWallRef} position={[-16.85, 3.0, 2.55]} receiveShadow castShadow>
         <boxGeometry args={[0.4, 6.0, 29.2]} />
         <meshStandardMaterial color="#dce4ee" roughness={0.75} />
       </mesh>
@@ -1593,7 +2087,7 @@ export function WorldMap({
         </mesh>
       </group>
 
-      {/* White pillar with live digital device clock (to the right of the Oscars red carpet) */}
+      {/* White pillar with live digital device clock & clickable CV (to the right of the Oscars red carpet) */}
       <group position={[3.6, 0, -1.65]}>
         <mesh position={[0, 3.0, 0]} castShadow receiveShadow>
           <boxGeometry args={[1.2, 6.0, 1.2]} />
@@ -1604,10 +2098,20 @@ export function WorldMap({
           <meshStandardMaterial color="#ffffff" roughness={0.5} />
         </mesh>
         <DigitalWallClock position={[0, 3.85, 0.62]} />
-        <mesh position={[0, 2.75, 0.62]}>
-          <planeGeometry args={[0.58, 0.74]} />
-          <meshStandardMaterial color="#38bdf8" roughness={0.5} />
-        </mesh>
+        {/* Black spray-paint graffiti "CV" above the framed CV on both pillar faces */}
+        <CVGraffitiTag position={[-0.62, 3.16, 0]} rotationY={-Math.PI / 2} />
+        <CVGraffitiTag position={[0, 3.08, 0.62]} rotationY={0} />
+        {/* Interactive CV framed on BOTH the red-carpet-facing side (-X) and front side (+Z) */}
+        <ClickableCVBoard
+          position={[-0.62, 2.05, 0]}
+          rotationY={-Math.PI / 2}
+          onOpenCV={onOpenCV}
+        />
+        <ClickableCVBoard
+          position={[0, 2.05, 0.62]}
+          rotationY={0}
+          onOpenCV={onOpenCV}
+        />
       </group>
 
       {/* ================================================================ */}
@@ -2143,6 +2647,9 @@ export function WorldMap({
 
       {/* === 7. PORTAL DE TELETRANSPORTE AL INICIO (Front-Right Corner) === */}
       <SpawnTeleportPortal position={[SPAWN_PORTAL.x, 0, SPAWN_PORTAL.z]} />
+
+      {/* === 8. ROBOT SECRETARIO IA (Centered under BJJ Belt Rack toward right side) === */}
+      <AISecretaryRobot position={[-4.55, 0, -9.85]} onOpenAssistant={onOpenAssistant} />
 
       {/* Autonomous Flying Drone (smashable by jumping into it!) */}
       <PatrolDrone resetSignal={resetSignal} />

@@ -438,7 +438,7 @@ const INITIAL_PROPS: PropConfig[] = [
 
   // === GIANT RED BALL + AFA SOCCER BALL ⚽ (small colored balls removed for cleaner FPS) ===
   { id: 'ball-soccer', kind: 'soccer', color: '#ffffff', size: 0.46, mass: 0.55, restitution: 0.84, spawn: [-8.2, 0.46, -3.4] },
-  { id: 'ball-giant-red', kind: 'ball', color: '#EA4335', size: 0.88, mass: 1.25, restitution: 0.84, spawn: [-3.8, 0.88, -6.2] },
+  { id: 'ball-giant-red', kind: 'ball', color: '#EA4335', size: 0.88, mass: 1.25, restitution: 0.84, spawn: [15.6, 0.88, 14.9] },
 
   // === STACK OF CARDBOARD DELIVERY BOXES (trimmed to 2 for mobile FPS) ===
   { id: 'box-1', kind: 'box', color: '#c08446', size: 0.58, mass: 1.0, restitution: 0.35, spawn: [2.2, 0.29, 3.0] },
@@ -447,7 +447,7 @@ const INITIAL_PROPS: PropConfig[] = [
   // === COLORFUL FOAM CUBE ===
   { id: 'cube-1', kind: 'cube', color: '#4285F4', size: 0.46, mass: 0.7, restitution: 0.45, spawn: [-5.6, 0.23, 2.0] },
 
-  // === 2 GUITARS ON TRIPOD STANDS (right next to the Gamer / Streamer Setup!) ===
+  // === 2 GUITARS ON TRIPOD STANDS (by the navy armchair & plant on left wall) ===
   {
     id: 'guitar-electric',
     kind: 'guitar',
@@ -456,8 +456,8 @@ const INITIAL_PROPS: PropConfig[] = [
     size: 0.74,
     mass: 0.95,
     restitution: 0.35,
-    spawn: [-6.1, 0.74, -8.8],
-    spawnRotY: 0.32,
+    spawn: [-15.35, 0.74, -8.05],
+    spawnRotY: Math.PI / 2 - 0.18,
   },
   {
     id: 'guitar-acoustic',
@@ -467,8 +467,8 @@ const INITIAL_PROPS: PropConfig[] = [
     size: 0.74,
     mass: 0.9,
     restitution: 0.35,
-    spawn: [-5.0, 0.74, -8.1],
-    spawnRotY: -0.22,
+    spawn: [-15.35, 0.74, -6.95],
+    spawnRotY: Math.PI / 2 + 0.14,
   },
 
   // === DESTRUCTIBLE 3D TECH NAME BLOCKS: "EMI" stacked on top of "CAMPOS" ===

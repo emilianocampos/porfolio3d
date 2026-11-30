@@ -1,14 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import {
   ArrowDown,
   ArrowUp,
+  Download,
   LogOut,
   Play,
   RotateCcw,
   Smartphone,
+  Square,
   Trophy,
+  Video,
   X,
 } from 'lucide-react';
 import type {
@@ -19,6 +22,9 @@ import type {
 interface StickRun3DProps {
   account: RobotRunAccount | null;
   topScores: RobotRunScore[];
+  videoShowcaseMode?: boolean;
+  autoRecord?: boolean;
+  verticalVideo?: boolean;
   onAuth: (
     mode: 'register' | 'login',
     playerName: string,
@@ -122,16 +128,24 @@ function savePlayerName(name: string) {
 interface RunnerWorldProps {
   phase: GamePhase;
   runKey: number;
+  videoShowcaseMode?: boolean;
   controlsRef: React.MutableRefObject<RunnerControls>;
   hudRefs: React.MutableRefObject<GameHudRefs>;
+  manualOverrideRef: React.MutableRefObject<boolean>;
   onGameOver: (finalScore: number) => void;
+}
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
 function RunnerWorld({
   phase,
   runKey,
+  videoShowcaseMode = false,
   controlsRef,
   hudRefs,
+  manualOverrideRef,
   onGameOver,
 }: RunnerWorldProps) {
   const runnerGroupRef = useRef<THREE.Group>(null);
@@ -144,6 +158,65 @@ function RunnerWorld({
 
   const stripeRefs = useRef<Array<THREE.Mesh | null>>([]);
   const pillarRefs = useRef<Array<THREE.Group | null>>([]);
+  const endCardRef = useRef<THREE.Group>(null);
+
+  const endCardTexture = useMemo(() => {
+    if (!videoShowcaseMode || typeof document === 'undefined') return null;
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 576;
+    const ctx = c.getContext('2d');
+    if (ctx) {
+      const grad = ctx.createLinearGradient(0, 0, 1024, 576);
+      grad.addColorStop(0, 'rgba(9, 14, 30, 0.96)');
+      grad.addColorStop(1, 'rgba(15, 23, 42, 0.96)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 576);
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(18, 18, 988, 540);
+
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+      ctx.fillRect(292, 58, 440, 50);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(292, 58, 440, 50);
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = '800 24px "Inter", "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('DESARROLLO WEB & SISTEMAS', 512, 84);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 58px "Inter", "Segoe UI", system-ui, sans-serif';
+      ctx.fillText('¿NECESITÁS UN SOFTWARE', 512, 195);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('PARA TU NEGOCIO?', 512, 268);
+
+      ctx.fillStyle = '#facc15';
+      ctx.font = '800 40px "Inter", "Segoe UI", system-ui, sans-serif';
+      ctx.fillText('Contactame y lo armamos 🚀', 512, 360);
+
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.2)';
+      ctx.fillRect(190, 428, 644, 76);
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(190, 428, 644, 76);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 30px "Inter", "Segoe UI", system-ui, sans-serif';
+      ctx.fillText('Emiliano Campos · WhatsApp 280 419-8600', 512, 467);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }, [videoShowcaseMode]);
+
+  useEffect(() => {
+    return () => {
+      endCardTexture?.dispose();
+    };
+  }, [endCardTexture]);
 
   const obstacleRefs = useRef<Array<THREE.Group | null>>([]);
   const spikeMeshRefs = useRef<Array<THREE.Group | null>>([]);
@@ -234,6 +307,118 @@ function RunnerWorld({
     const speedMult = s.speed / 11.0;
     s.score += dt * (12 + s.elapsed * 0.45);
     s.scrollOffset += s.speed * dt;
+
+    // 1B. Video Showcase Mode: 3s epic 3D cinematic camera -> seamless orbital transition -> real gameplay!
+    if (videoShowcaseMode) {
+      const cam = threeState.camera as THREE.PerspectiveCamera;
+      const t = s.elapsed;
+      const aspect = threeState.size.width / Math.max(1, threeState.size.height);
+      const gameplayZ = aspect < 1 ? 15.8 : 11.4;
+      const gameplayFov = aspect < 1 ? 50 : 42;
+
+      if (t < 2.0) {
+        // 0.0s -> 2.0s: Low-angle 3D hero action camera ahead & right of the runner
+        const a = easeInOutCubic(t / 2.0);
+        cam.position.set(
+          THREE.MathUtils.lerp(RUNNER_X + 4.9, RUNNER_X + 3.4, a),
+          THREE.MathUtils.lerp(1.45, 2.05, a),
+          THREE.MathUtils.lerp(4.0, 5.6, a)
+        );
+        cam.lookAt(RUNNER_X + 0.75, Math.max(0.85, s.y + 1.0), 0);
+        if (Math.abs(cam.fov - 50) > 0.1) {
+          cam.fov = 50;
+          cam.updateProjectionMatrix();
+        }
+      } else if (t < 3.0) {
+        // 2.0s -> 3.0s: Faithful, seamless orbital transition right into exact side-view gameplay camera
+        const a = easeInOutCubic((t - 2.0) / 1.0);
+        cam.position.set(
+          THREE.MathUtils.lerp(RUNNER_X + 3.4, 0.5, a),
+          THREE.MathUtils.lerp(2.05, 2.9, a),
+          THREE.MathUtils.lerp(5.6, gameplayZ, a)
+        );
+        const lookX = THREE.MathUtils.lerp(RUNNER_X + 0.75, 0.5, a);
+        const lookY = THREE.MathUtils.lerp(Math.max(0.85, s.y + 1.0), 1.5, a);
+        cam.lookAt(lookX, lookY, 0);
+        const nextFov = THREE.MathUtils.lerp(50, gameplayFov, a);
+        if (Math.abs(cam.fov - nextFov) > 0.05) {
+          cam.fov = nextFov;
+          cam.updateProjectionMatrix();
+        }
+      } else {
+        // 3.0s+: Locked exact side-view real gameplay camera
+        cam.position.set(0.5, 2.9, gameplayZ);
+        cam.lookAt(0.5, 1.5, 0);
+        if (Math.abs(cam.fov - gameplayFov) > 0.05) {
+          cam.fov = gameplayFov;
+          cam.updateProjectionMatrix();
+        }
+      }
+
+      // 11.5s -> 15.0s: Smooth pop-in commercial CTA end-card right in front of the camera
+      if (endCardRef.current) {
+        if (t >= 11.5) {
+          endCardRef.current.visible = true;
+          const p = easeInOutCubic(Math.min(1, (t - 11.5) / 0.55));
+          const cardScale = (aspect < 1 ? 0.82 : 1.0) * (0.65 + p * 0.35);
+          endCardRef.current.scale.setScalar(cardScale);
+          endCardRef.current.position.set(0.5, 2.05, gameplayZ - 5.8);
+          endCardRef.current.lookAt(cam.position);
+        } else {
+          endCardRef.current.visible = false;
+        }
+      }
+
+      // Smart real-physics autopilot while user hasn't taken manual control
+      if (!manualOverrideRef.current) {
+        let needDuck = false;
+        let needJump = false;
+        let needDoubleJump = false;
+        const lookAhead = Math.max(3.5, s.speed * 0.34);
+
+        for (let i = 0; i < POOL_SIZE; i++) {
+          const ob = s.obstacles[i];
+          if (!ob.active) continue;
+          const dx = ob.x - RUNNER_X;
+          if (dx < -ob.width * 0.65 || dx > lookAhead) continue;
+
+          if (ob.kind === 'high' || ob.kind === 'high_tall') {
+            if (dx < lookAhead && dx > -ob.width * 0.65) {
+              needDuck = true;
+            }
+          } else if (
+            ob.kind === 'spike' ||
+            ob.kind === 'double_spike' ||
+            ob.kind === 'double' ||
+            ob.kind === 'step_low'
+          ) {
+            const triggerX = Math.max(2.85, s.speed * 0.27);
+            if (dx > 0.3 && dx < triggerX) {
+              if (s.jumpsUsed === 0 && s.y < 0.2) {
+                needJump = true;
+              } else if (
+                (ob.kind === 'double' || ob.kind === 'double_spike') &&
+                s.jumpsUsed === 1 &&
+                s.vy < 4.0 &&
+                s.y < 1.95
+              ) {
+                needDoubleJump = true;
+              }
+            }
+          } else if (ob.kind === 'step_high') {
+            if (dx > 0.2 && dx < Math.max(2.9, s.speed * 0.26) && s.y < 2.25) {
+              if (s.jumpsUsed === 0) needJump = true;
+              else if (s.jumpsUsed === 1 && s.vy < 4.0) needDoubleJump = true;
+            }
+          }
+        }
+
+        ctrl.duckHeld = needDuck;
+        if (!needDuck && (needJump || needDoubleJump)) {
+          ctrl.jumpQueued = true;
+        }
+      }
+    }
 
     // 2. Jump, Double Jump, Crouch-Jump & Fast-Fall / Duck
     const wantDuck = ctrl.duckHeld;
@@ -528,6 +713,18 @@ function RunnerWorld({
       const hitY = playerMaxY > ob.minY && playerMinY < ob.maxY;
 
       if (hitX && hitY) {
+        if (videoShowcaseMode && !manualOverrideRef.current) {
+          // Showcase autopilot never dies so the trailer plays seamlessly start-to-finish
+          if (ob.kind === 'high' || ob.kind === 'high_tall') {
+            s.ducking = true;
+            s.y = 0;
+            s.vy = 0;
+          } else {
+            s.vy = Math.max(s.vy, JUMP_VY * 0.88);
+            s.y = Math.max(s.y, ob.maxY + 0.08);
+          }
+          continue;
+        }
         s.dead = true;
         onGameOver(Math.floor(s.score));
         break;
@@ -881,6 +1078,16 @@ function RunnerWorld({
           </group >
         </group >
       ))}
+
+      {/* Commercial CTA End-Card (appears at t=11.5s->15s in videoShowcaseMode, baked right into the MP4) */}
+      {videoShowcaseMode && endCardTexture && (
+        <group ref={endCardRef} visible={false} position={[0.5, 2.05, 5.6]}>
+          <mesh>
+            <planeGeometry args={[5.6, 3.15]} />
+            <meshBasicMaterial map={endCardTexture} transparent />
+          </mesh>
+        </group>
+      )}
     </>
   );
 }
@@ -888,12 +1095,17 @@ function RunnerWorld({
 export function StickRun3D({
   account,
   topScores,
+  videoShowcaseMode = false,
+  autoRecord = false,
+  verticalVideo = false,
   onAuth,
   onLogout,
   onSubmitScore,
   onClose,
 }: StickRun3DProps) {
-  const [phase, setPhase] = useState<GamePhase>('ready');
+  const [phase, setPhase] = useState<GamePhase>(() =>
+    videoShowcaseMode ? 'playing' : 'ready'
+  );
   const [authMode, setAuthMode] = useState<'register' | 'login'>('register');
   const [playerName, setPlayerName] = useState<string>(
     () => account?.playerName || readSavedPlayerName()
@@ -908,15 +1120,128 @@ export function StickRun3D({
   );
   const [isNewBest, setIsNewBest] = useState(false);
   const [needsRotate, setNeedsRotate] = useState(false);
+  const [isRecordingClip, setIsRecordingClip] = useState(false);
+  const [recordSec, setRecordSec] = useState(0);
+  const [recordNotice, setRecordNotice] = useState<string | null>(null);
 
   const controlsRef = useRef<RunnerControls>({
     jumpQueued: false,
     duckHeld: false,
   });
+  const manualOverrideRef = useRef(false);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const recTimerRef = useRef<number | null>(null);
   const hudRefs = useRef<GameHudRefs>({
     scoreEl: null,
     speedEl: null,
   });
+
+  const CLIP_DURATION_SEC = 15;
+
+  const stopClipRecord = useCallback(() => {
+    if (recTimerRef.current !== null) {
+      window.clearInterval(recTimerRef.current);
+      recTimerRef.current = null;
+    }
+    if (recorderRef.current && recorderRef.current.state !== 'inactive') {
+      recorderRef.current.stop();
+    }
+  }, []);
+
+  const startClipRecord = useCallback(() => {
+    if (isRecordingClip) return;
+    const canvas = document.querySelector('.stickrun-canvas canvas') as HTMLCanvasElement | null;
+    if (!canvas || typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+      setRecordNotice('Usá Chrome o Edge para grabar MP4.');
+      return;
+    }
+
+    const mimeCandidates = [
+      'video/mp4;codecs=avc1.42E01E',
+      'video/mp4;codecs=h264',
+      'video/mp4',
+      'video/webm;codecs=vp9',
+      'video/webm',
+    ];
+    const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+    const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+    const filename = verticalVideo
+      ? `robotrun-trailer-9x16.${ext}`
+      : `robotrun-trailer-16x9.${ext}`;
+
+    // Restart run from exact t=0 so the 3s cinematic intro + transition + gameplay is captured cleanly
+    manualOverrideRef.current = false;
+    controlsRef.current.jumpQueued = false;
+    controlsRef.current.duckHeld = false;
+    setRunKey((k) => k + 1);
+    setPhase('playing');
+    setRecordNotice(null);
+    setRecordSec(0);
+    setIsRecordingClip(true);
+
+    const stream = canvas.captureStream(60);
+    const chunks: Blob[] = [];
+    const recorder = new MediaRecorder(stream, {
+      ...(mimeType ? { mimeType } : {}),
+      videoBitsPerSecond: 12_000_000,
+    });
+    recorderRef.current = recorder;
+
+    recorder.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+    };
+
+    recorder.onstop = () => {
+      if (recTimerRef.current !== null) {
+        window.clearInterval(recTimerRef.current);
+        recTimerRef.current = null;
+      }
+      setIsRecordingClip(false);
+      const blob = new Blob(chunks, { type: mimeType || 'video/mp4' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+      setRecordNotice(`¡Descargado ${filename}!`);
+    };
+
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        if (recorder.state !== 'inactive') return;
+        const startedAt = performance.now();
+        recorder.start(250);
+        recTimerRef.current = window.setInterval(() => {
+          const sec = (performance.now() - startedAt) / 1000;
+          setRecordSec(Math.min(CLIP_DURATION_SEC, sec));
+          if (sec >= CLIP_DURATION_SEC) {
+            stopClipRecord();
+          }
+        }, 80);
+      });
+    });
+  }, [isRecordingClip, verticalVideo, stopClipRecord]);
+
+  useEffect(() => {
+    if (!videoShowcaseMode || !autoRecord) return;
+    const t = window.setTimeout(() => {
+      startClipRecord();
+    }, 1200);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (recTimerRef.current !== null) window.clearInterval(recTimerRef.current);
+      if (recorderRef.current && recorderRef.current.state !== 'inactive') {
+        recorderRef.current.stop();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (account) {
@@ -1014,11 +1339,13 @@ export function StickRun3D({
         if (phase !== 'playing') {
           startRun();
         } else if (!e.repeat) {
+          manualOverrideRef.current = true;
           controlsRef.current.jumpQueued = true;
         }
       } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
         e.preventDefault();
         e.stopPropagation();
+        manualOverrideRef.current = true;
         controlsRef.current.duckHeld = true;
       }
     };
@@ -1044,7 +1371,7 @@ export function StickRun3D({
       aria-modal="true"
       aria-label="Minijuego RobotRun"
     >
-      {needsRotate ? (
+      {needsRotate && !videoShowcaseMode ? (
         <div className="stickrun-rotate">
           <button
             type="button"
@@ -1078,11 +1405,47 @@ export function StickRun3D({
             <RunnerWorld
               phase={phase}
               runKey={runKey}
+              videoShowcaseMode={videoShowcaseMode}
               controlsRef={controlsRef}
               hudRefs={hudRefs}
+              manualOverrideRef={manualOverrideRef}
               onGameOver={handleGameOver}
             />
           </Canvas>
+
+          {videoShowcaseMode && (
+            <div className="cinema-recorder-bar" aria-label="Grabador RobotRun">
+              {!isRecordingClip ? (
+                <button
+                  type="button"
+                  className="cinema-recorder-btn"
+                  onClick={startClipRecord}
+                >
+                  <Video size={16} />
+                  <span>
+                    Grabar Tráiler MP4 ({CLIP_DURATION_SEC}s · {verticalVideo ? '9:16' : '16:9'})
+                  </span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="cinema-recorder-btn cinema-recorder-btn--recording"
+                  onClick={stopClipRecord}
+                >
+                  <Square size={14} fill="currentColor" />
+                  <span>
+                    Grabando... {recordSec.toFixed(1)}s / {CLIP_DURATION_SEC}s
+                  </span>
+                </button>
+              )}
+              {recordNotice && (
+                <span className="cinema-recorder-notice">
+                  <Download size={14} />
+                  {recordNotice}
+                </span>
+              )}
+            </div>
+          )}
 
           {/* Top HUD */}
           <div className="stickrun-hud">

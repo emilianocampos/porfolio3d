@@ -25,6 +25,8 @@ interface CharacterProps {
   localEmote: { emoji: string; key: number } | null;
   localChatBubble: { text: string; key: number } | null;
   onZoneChange: (zone: InteractiveZone | null) => void;
+  onNearCVChange: (near: boolean) => void;
+  onNearAssistantChange: (near: boolean) => void;
   onArriveAutoWalk: (zoneId: ZoneId) => void;
 }
 
@@ -41,6 +43,8 @@ export function Character({
   localEmote,
   localChatBubble,
   onZoneChange,
+  onNearCVChange,
+  onNearAssistantChange,
   onArriveAutoWalk,
 }: CharacterProps) {
   const groupRef = useRef<THREE.Group>(null);
@@ -55,6 +59,8 @@ export function Character({
   const isGrounded = useRef(true);
   const walkCycle = useRef(0);
   const currentZoneId = useRef<string | null>(null);
+  const nearCVRef = useRef(false);
+  const nearAssistantRef = useRef(false);
 
   const { camera, gl, size } = useThree();
   const cameraTarget = useRef(new THREE.Vector3(0, 1, -5.4));
@@ -515,6 +521,22 @@ export function Character({
     if (nextZoneId !== currentZoneId.current) {
       currentZoneId.current = nextZoneId;
       onZoneChange(foundZone);
+    }
+
+    // Check proximity to the white pillar CV display ([3.6, 0, -1.65])
+    const distToCV = Math.hypot(char.position.x - 3.6, char.position.z - -1.65);
+    const isNearCV = distToCV <= 3.35;
+    if (isNearCV !== nearCVRef.current) {
+      nearCVRef.current = isNearCV;
+      onNearCVChange(isNearCV);
+    }
+
+    // Check proximity to the AI Secretary Robot ([-4.55, 0, -9.85])
+    const distToAI = Math.hypot(char.position.x - -4.55, char.position.z - -9.85);
+    const isNearAI = distToAI <= 3.45;
+    if (isNearAI !== nearAssistantRef.current) {
+      nearAssistantRef.current = isNearAI;
+      onNearAssistantChange(isNearAI);
     }
 
     if (cinemaMode) return;

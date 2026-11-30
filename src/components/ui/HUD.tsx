@@ -21,10 +21,14 @@ import { grabState } from '../../state/inputState';
 
 interface HUDProps {
   activeZone: InteractiveZone | null;
+  nearCV: boolean;
+  nearAssistant: boolean;
   modalOpen: boolean;
   onlineCount: number;
   onNavigateZone: (id: ZoneId) => void;
   onOpenSection: (id: ZoneId) => void;
+  onOpenCV: () => void;
+  onOpenAssistant: () => void;
   onResetProps: () => void;
   onOpenTour: () => void;
   onSendEmote: (emoji: string) => void;
@@ -49,10 +53,14 @@ const QUICK_EMOTES = ['👋', '🔥', '🚀', '👏'];
 
 export function HUD({
   activeZone,
+  nearCV,
+  nearAssistant,
   modalOpen,
   onlineCount,
   onNavigateZone,
   onOpenSection,
+  onOpenCV,
+  onOpenAssistant,
   onResetProps,
   onOpenTour,
   onSendEmote,
@@ -225,6 +233,42 @@ export function HUD({
             <div className="hud__prompt-text">
               <strong>{activeZone.actionLabel}</strong>
               <span>{activeZone.subtitle}</span>
+            </div>
+          </button>
+        </div>
+      )}
+
+      {/* Contextual CV Prompt when approaching the white pillar */}
+      {!activeZone && nearCV && !modalOpen && (
+        <div className="hud__prompt-wrap">
+          <button
+            type="button"
+            className="hud__prompt"
+            onClick={onOpenCV}
+            style={{ ['--zone-color' as string]: '#38bdf8' }}
+          >
+            <kbd className="hud__prompt-key">E</kbd>
+            <div className="hud__prompt-text">
+              <strong>Ver currículum vitae</strong>
+              <span>Emiliano Campos · PDF</span>
+            </div>
+          </button>
+        </div>
+      )}
+
+      {/* Contextual AI Secretary Prompt when approaching the NPC Robot */}
+      {!activeZone && !nearCV && nearAssistant && !modalOpen && (
+        <div className="hud__prompt-wrap">
+          <button
+            type="button"
+            className="hud__prompt"
+            onClick={onOpenAssistant}
+            style={{ ['--zone-color' as string]: '#a855f7' }}
+          >
+            <kbd className="hud__prompt-key">E</kbd>
+            <div className="hud__prompt-text">
+              <strong>Hablar con Secretario IA</strong>
+              <span>Proyectos, CV y consultas 24/7</span>
             </div>
           </button>
         </div>

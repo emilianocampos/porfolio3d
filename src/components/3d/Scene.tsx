@@ -26,8 +26,12 @@ interface SceneProps {
   localChatBubble: { text: string; key: number } | null;
   remoteChatBubbles: Record<string, { text: string; key: number }>;
   onZoneChange: (zone: InteractiveZone | null) => void;
+  onNearCVChange: (near: boolean) => void;
+  onNearAssistantChange: (near: boolean) => void;
   onArriveAutoWalk: (zoneId: ZoneId) => void;
   onOpenPressImage: (imageUrl: string) => void;
+  onOpenCV: () => void;
+  onOpenAssistant: () => void;
   onCinemaLoopRestart?: () => void;
   onCinemaComplete?: () => void;
 }
@@ -55,8 +59,12 @@ export function Scene({
   localChatBubble,
   remoteChatBubbles,
   onZoneChange,
+  onNearCVChange,
+  onNearAssistantChange,
   onArriveAutoWalk,
   onOpenPressImage,
+  onOpenCV,
+  onOpenAssistant,
   onCinemaLoopRestart,
   onCinemaComplete,
 }: SceneProps) {
@@ -132,6 +140,8 @@ export function Scene({
         likesCount={likesCount}
         topScores={topScores}
         onOpenPressImage={onOpenPressImage}
+        onOpenCV={onOpenCV}
+        onOpenAssistant={onOpenAssistant}
       />
       <PhysicsProps resetSignal={resetPropsSignal} />
       <RemotePlayers
@@ -155,6 +165,8 @@ export function Scene({
         localEmote={localEmote}
         localChatBubble={localChatBubble}
         onZoneChange={onZoneChange}
+        onNearCVChange={onNearCVChange}
+        onNearAssistantChange={onNearAssistantChange}
         onArriveAutoWalk={onArriveAutoWalk}
       />
     </Canvas>

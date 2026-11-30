@@ -14,7 +14,7 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
-import { DEMO_REVIEWS, type ReviewItem } from '../../data/portfolioData';
+import { type ReviewItem } from '../../data/portfolioData';
 import type { RobotRunAccount } from '../../hooks/useRobotRunLeaderboard';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 
@@ -85,7 +85,7 @@ export function ReviewsSection({
   const [ownReview, setOwnReview] = useState<OwnReviewItem | null>(() =>
     readCachedOwnReview()
   );
-  const [reviews, setReviews] = useState<ReviewItem[]>(DEMO_REVIEWS);
+  const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [showForm, setShowForm] = useState(() => defaultOpenForm && !readCachedOwnReview());
   const [isEditing, setIsEditing] = useState(false);
@@ -133,7 +133,7 @@ export function ReviewsSection({
     ]);
 
     if (!publicRes.error && publicRes.data) {
-      setReviews(publicRes.data.length > 0 ? publicRes.data : DEMO_REVIEWS);
+      setReviews(publicRes.data as ReviewItem[]);
     }
 
     let mine: OwnReviewItem | null = null;
@@ -669,6 +669,10 @@ export function ReviewsSection({
 
       {loading ? (
         <p className="about-bio">Cargando reseñas...</p>
+      ) : publicReviews.length === 0 && !ownReview ? (
+        <p className="about-bio">
+          Todavía no hay reseñas publicadas. ¡Sé el primero en dejar la tuya!
+        </p>
       ) : (
         <div className="reviews-grid">
           {publicReviews.map((rev) => (

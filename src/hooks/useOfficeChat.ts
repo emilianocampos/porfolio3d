@@ -144,6 +144,7 @@ export function useOfficeChat({
         });
 
         if (rpcErr) {
+          console.error('[OfficeChat] send_office_chat_message error:', rpcErr);
           const msg = rpcErr.message || '';
           if (msg.includes('RATE_LIMITED')) {
             setError('Esperá un segundo antes de enviar otro mensaje.');
