@@ -64,10 +64,24 @@ interface RunnerControls {
 const BEST_SCORE_KEY = 'portfolio_robotrun_best_v1';
 const PLAYER_NAME_KEY = 'portfolio_robotrun_player_name_v1';
 const POOL_SIZE = 18;
+const LEVEL_SEED = 20261129;
+const INITIAL_SPAWN_DIST = 9.5;
 const RUNNER_X = -4.2;
 const GRAVITY = 38;
 const JUMP_VY = 13.8;
 const DOUBLE_JUMP_VY = 13.2;
+
+/** Deterministic PRNG (Mulberry32) so every player gets the exact same course */
+function createSeededRng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 function readBestScore(): number {
   if (typeof window === 'undefined') return 0;
@@ -151,7 +165,8 @@ function RunnerWorld({
     elapsed: 0,
     speed: 11.0,
     score: 0,
-    spawnTimer: 0.9,
+    nextSpawnDist: INITIAL_SPAWN_DIST,
+    rng: createSeededRng(LEVEL_SEED),
     scrollOffset: 0,
     dead: false,
     obstacles: Array.from({ length: POOL_SIZE }, (): ObstacleSlot => ({
@@ -179,7 +194,8 @@ function RunnerWorld({
     s.elapsed = 0;
     s.speed = 11.0;
     s.score = 0;
-    s.spawnTimer = 0.85;
+    s.nextSpawnDist = INITIAL_SPAWN_DIST;
+    s.rng = createSeededRng(LEVEL_SEED);
     s.scrollOffset = 0;
     s.dead = false;
     for (let i = 0; i < POOL_SIZE; i++) {
@@ -427,23 +443,25 @@ function RunnerWorld({
           }
         };
 
-    s.spawnTimer -= dt;
-    if (s.spawnTimer <= 0) {
+    while (s.scrollOffset >= s.nextSpawnDist) {
+      const overshoot = s.scrollOffset - s.nextSpawnDist;
+      const dist = s.nextSpawnDist;
       const jumpReach = s.speed * 0.72;
-      const startX = 17.5;
+      const startX = 17.5 - overshoot;
       let patternWidth = 2.0;
 
-      const roll = Math.random();
-      if (s.elapsed < 2.2) {
+      const roll = s.rng();
+      if (dist < 26) {
+        // Opening fixed warm-up: two clean floor spikes
         const gap = Math.max(5.6, jumpReach * 0.78);
         spawnOne('spike', startX);
         spawnOne('spike', startX + gap);
         patternWidth = gap + 1.5;
       } else if (roll < 0.28) {
-        const count = s.elapsed > 10 ? 3 : 2;
-        const gap = Math.max(5.2, jumpReach * (s.elapsed > 14 ? 0.68 : 0.76));
+        const count = dist > 135 ? 3 : 2;
+        const gap = Math.max(5.2, jumpReach * (dist > 195 ? 0.68 : 0.76));
         for (let k = 0; k < count; k++) {
-          spawnOne(k === count - 1 && s.elapsed > 7 ? 'double_spike' : 'spike', startX + k * gap);
+          spawnOne(k === count - 1 && dist > 90 ? 'double_spike' : 'spike', startX + k * gap);
         }
         patternWidth = (count - 1) * gap + 2.0;
       } else if (roll < 0.56) {
@@ -453,7 +471,7 @@ function RunnerWorld({
         spawnOne('double_spike', startX + 0.5);
         spawnOne('step_high', startX + hopGap);
         spawnOne('double_spike', startX + hopGap);
-        if (s.elapsed > 9) {
+        if (dist > 120) {
           spawnOne('step_low', startX + hopGap * 2.05);
           spawnOne('double_spike', startX + hopGap * 2.05);
           patternWidth = hopGap * 2.05 + 2.5;
@@ -463,17 +481,17 @@ function RunnerWorld({
       } else if (roll < 0.78) {
         const gap = Math.max(5.0, jumpReach * 0.66);
         spawnOne('high_tall', startX);
-        spawnOne(s.elapsed > 8 ? 'double_spike' : 'spike', startX + gap);
+        spawnOne(dist > 105 ? 'double_spike' : 'spike', startX + gap);
         patternWidth = gap + 2.0;
       } else {
         const gap = Math.max(5.6, jumpReach * 0.74);
         spawnOne('double', startX);
-        spawnOne(Math.random() < 0.5 ? 'spike' : 'high', startX + gap);
+        spawnOne(s.rng() < 0.5 ? 'spike' : 'high', startX + gap);
         patternWidth = gap + 2.0;
       }
 
-      const recoveryDist = Math.max(5.5, jumpReach * (s.elapsed > 15 ? 0.64 : 0.8));
-      s.spawnTimer = (patternWidth + recoveryDist) / s.speed;
+      const recoveryDist = Math.max(5.5, jumpReach * (dist > 210 ? 0.64 : 0.8));
+      s.nextSpawnDist += patternWidth + recoveryDist;
     }
 
     // 6. Move obstacles & check forgiving AABB collision
