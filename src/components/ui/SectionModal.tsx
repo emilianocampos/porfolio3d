@@ -339,7 +339,12 @@ export function SectionModal({
           {section === 'press' && <PressSection />}
 
           {section === 'reviews' && (
-            <ReviewsSection defaultOpenForm={openReviewForm} />
+            <ReviewsSection
+              defaultOpenForm={openReviewForm}
+              playerAccount={robotRunAccount}
+              onAuthenticate={onAuthRobotRun}
+              onLogout={onLogoutRobotRun}
+            />
           )}
 
           {section === 'likes' && (

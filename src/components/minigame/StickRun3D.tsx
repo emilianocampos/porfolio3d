@@ -159,6 +159,7 @@ function RunnerWorld({
     vy: 0,
     jumpsUsed: 0,
     ducking: false,
+    crouchJump: false,
     flipAngle: 0,
     ringAge: 99,
     walkCycle: 0,
@@ -188,6 +189,7 @@ function RunnerWorld({
     s.vy = 0;
     s.jumpsUsed = 0;
     s.ducking = false;
+    s.crouchJump = false;
     s.flipAngle = 0;
     s.ringAge = 99;
     s.walkCycle = 0;
@@ -233,18 +235,25 @@ function RunnerWorld({
     s.score += dt * (12 + s.elapsed * 0.45);
     s.scrollOffset += s.speed * dt;
 
-    // 2. Jump, Double Jump & Fast-Fall / Duck
+    // 2. Jump, Double Jump, Crouch-Jump & Fast-Fall / Duck
+    const wantDuck = ctrl.duckHeld;
+    if (!wantDuck) {
+      s.crouchJump = false;
+    }
+
     if (ctrl.jumpQueued) {
       ctrl.jumpQueued = false;
       if (s.jumpsUsed === 0) {
         s.vy = JUMP_VY;
         s.jumpsUsed = 1;
-        s.ducking = false;
+        s.crouchJump = wantDuck;
+        s.ducking = wantDuck;
       } else if (s.jumpsUsed === 1) {
         s.vy = DOUBLE_JUMP_VY;
         s.jumpsUsed = 2;
-        s.ducking = false;
-        s.flipAngle = 0.01;
+        s.crouchJump = wantDuck;
+        s.ducking = wantDuck;
+        s.flipAngle = wantDuck ? 0 : 0.01;
         s.ringAge = 0;
         if (jumpRingRef.current) {
           jumpRingRef.current.position.set(RUNNER_X, s.y + 0.1, 0);
@@ -267,9 +276,8 @@ function RunnerWorld({
       }
     }
 
-    const wantDuck = ctrl.duckHeld;
-    if (wantDuck && s.y > supportY + 0.04) {
-      // Immediate fast-fall slam: cancel upward momentum and drop straight down
+    if (wantDuck && !s.crouchJump && s.y > supportY + 0.04) {
+      // Immediate fast-fall slam when pressing duck mid-air after a standing jump
       s.vy = Math.min(s.vy, -26.0);
       s.vy -= GRAVITY * 2.2 * dt;
       s.flipAngle = 0;
@@ -281,10 +289,11 @@ function RunnerWorld({
       s.y = supportY;
       s.vy = 0;
       s.jumpsUsed = 0;
+      s.crouchJump = false;
       s.flipAngle = 0;
     }
     const isOnGround = s.y <= supportY + 0.04;
-    s.ducking = wantDuck && isOnGround;
+    s.ducking = wantDuck && (isOnGround || s.crouchJump);
 
     // 3. Animate runner body, squash-duck & 360° air flip
     if (runnerGroupRef.current) {
@@ -406,42 +415,42 @@ function RunnerWorld({
         slot.platformHalfW = 1.16;
       }
 
-          // Double-jump neon shock ring animation
-          if (jumpRingRef.current && s.ringAge < 0.38) {
-            s.ringAge += dt;
-            const p = s.ringAge / 0.38;
-            jumpRingRef.current.scale.setScalar(0.5 + p * 1.9);
-            const mat = jumpRingRef.current.material as THREE.MeshBasicMaterial;
-            mat.opacity = Math.max(0, 1 - p);
-            if (s.ringAge >= 0.38) jumpRingRef.current.visible = false;
-          }
-          const g = obstacleRefs.current[slotIdx];
-          if (g) {
-            g.visible = true;
-            g.position.set(slot.x, 0, 0);
-          }
-          if (spikeMeshRefs.current[slotIdx]) {
-            spikeMeshRefs.current[slotIdx]!.visible = kind === 'spike';
-          }
-          if (doubleSpikeMeshRefs.current[slotIdx]) {
-            doubleSpikeMeshRefs.current[slotIdx]!.visible = kind === 'double_spike';
-          }
-          if (highMeshRefs.current[slotIdx]) {
-            highMeshRefs.current[slotIdx]!.visible = kind === 'high';
-          }
-          if (highTallMeshRefs.current[slotIdx]) {
-            highTallMeshRefs.current[slotIdx]!.visible = kind === 'high_tall';
-          }
-          if (doubleMeshRefs.current[slotIdx]) {
-            doubleMeshRefs.current[slotIdx]!.visible = kind === 'double';
-          }
-          if (stepLowMeshRefs.current[slotIdx]) {
-            stepLowMeshRefs.current[slotIdx]!.visible = kind === 'step_low';
-          }
-          if (stepHighMeshRefs.current[slotIdx]) {
-            stepHighMeshRefs.current[slotIdx]!.visible = kind === 'step_high';
-          }
-        };
+      // Double-jump neon shock ring animation
+      if (jumpRingRef.current && s.ringAge < 0.38) {
+        s.ringAge += dt;
+        const p = s.ringAge / 0.38;
+        jumpRingRef.current.scale.setScalar(0.5 + p * 1.9);
+        const mat = jumpRingRef.current.material as THREE.MeshBasicMaterial;
+        mat.opacity = Math.max(0, 1 - p);
+        if (s.ringAge >= 0.38) jumpRingRef.current.visible = false;
+      }
+      const g = obstacleRefs.current[slotIdx];
+      if (g) {
+        g.visible = true;
+        g.position.set(slot.x, 0, 0);
+      }
+      if (spikeMeshRefs.current[slotIdx]) {
+        spikeMeshRefs.current[slotIdx]!.visible = kind === 'spike';
+      }
+      if (doubleSpikeMeshRefs.current[slotIdx]) {
+        doubleSpikeMeshRefs.current[slotIdx]!.visible = kind === 'double_spike';
+      }
+      if (highMeshRefs.current[slotIdx]) {
+        highMeshRefs.current[slotIdx]!.visible = kind === 'high';
+      }
+      if (highTallMeshRefs.current[slotIdx]) {
+        highTallMeshRefs.current[slotIdx]!.visible = kind === 'high_tall';
+      }
+      if (doubleMeshRefs.current[slotIdx]) {
+        doubleMeshRefs.current[slotIdx]!.visible = kind === 'double';
+      }
+      if (stepLowMeshRefs.current[slotIdx]) {
+        stepLowMeshRefs.current[slotIdx]!.visible = kind === 'step_low';
+      }
+      if (stepHighMeshRefs.current[slotIdx]) {
+        stepHighMeshRefs.current[slotIdx]!.visible = kind === 'step_high';
+      }
+    };
 
     while (s.scrollOffset >= s.nextSpawnDist) {
       const overshoot = s.scrollOffset - s.nextSpawnDist;
@@ -1134,9 +1143,8 @@ export function StickRun3D({
                       <div className="stickrun-auth-tabs">
                         <button
                           type="button"
-                          className={`stickrun-auth-tab ${
-                            authMode === 'register' ? 'stickrun-auth-tab--active' : ''
-                          }`}
+                          className={`stickrun-auth-tab ${authMode === 'register' ? 'stickrun-auth-tab--active' : ''
+                            }`}
                           onClick={() => {
                             setAuthMode('register');
                             setNameError(null);
@@ -1146,9 +1154,8 @@ export function StickRun3D({
                         </button>
                         <button
                           type="button"
-                          className={`stickrun-auth-tab ${
-                            authMode === 'login' ? 'stickrun-auth-tab--active' : ''
-                          }`}
+                          className={`stickrun-auth-tab ${authMode === 'login' ? 'stickrun-auth-tab--active' : ''
+                            }`}
                           onClick={() => {
                             setAuthMode('login');
                             setNameError(null);

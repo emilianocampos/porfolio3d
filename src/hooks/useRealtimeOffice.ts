@@ -10,17 +10,22 @@ import {
 } from '../state/inputState';
 import { ROBOT_PALETTE } from '../components/3d/RobotModel';
 
-export function useRealtimeOffice() {
+export function useRealtimeOffice(accountName?: string | null) {
   const [onlineCount, setOnlineCount] = useState(1);
   const [localColor, setLocalColor] = useState<string>(ROBOT_PALETTE[0].torso);
   const [remoteIds, setRemoteIds] = useState<string[]>([]);
   const [remoteColors, setRemoteColors] = useState<Record<string, string>>({});
   const [localEmote, setLocalEmote] = useState<{ emoji: string; key: number } | null>(null);
   const [remoteEmotes, setRemoteEmotes] = useState<Record<string, { emoji: string; key: number }>>({});
+  const [localChatBubble, setLocalChatBubble] = useState<{ text: string; key: number } | null>(null);
+  const [remoteChatBubbles, setRemoteChatBubbles] = useState<Record<string, { text: string; key: number }>>({});
 
   const channelRef = useRef<RealtimeChannel | null>(null);
+  const isSubscribedRef = useRef(false);
   const localEmoteTimerRef = useRef<number | null>(null);
   const remoteEmoteTimersRef = useRef<Record<string, number>>({});
+  const localBubbleTimerRef = useRef<number | null>(null);
+  const remoteBubbleTimersRef = useRef<Record<string, number>>({});
   const myIdRef = useRef<string>(
     typeof crypto !== 'undefined' && 'randomUUID' in crypto
       ? crypto.randomUUID()
@@ -28,9 +33,26 @@ export function useRealtimeOffice() {
   );
   const myJoinedAtRef = useRef<number>(Date.now());
   const myColorRef = useRef<string>(ROBOT_PALETTE[0].torso);
-  const myNameRef = useRef<string>(
+  const guestNameRef = useRef<string>(
     `Visitante #${Math.floor(10 + Math.random() * 89)}`
   );
+  const myNameRef = useRef<string>(accountName?.trim() || guestNameRef.current);
+
+  // Sync account name changes into live Presence immediately
+  useEffect(() => {
+    const nextName = accountName?.trim() || guestNameRef.current;
+    myNameRef.current = nextName;
+    if (channelRef.current && isSubscribedRef.current) {
+      channelRef.current
+        .track({
+          name: nextName,
+          joinedAt: myJoinedAtRef.current,
+        })
+        .catch(() => {
+          // ignore transient presence errors
+        });
+    }
+  }, [accountName]);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
@@ -168,6 +190,26 @@ export function useRealtimeOffice() {
           });
         }, 2600);
       })
+      .on('broadcast', { event: 'chat_bubble' }, ({ payload }) => {
+        if (!payload || payload.id === myId) return;
+        const pid = String(payload.id);
+        const text = String(payload.text ?? '').trim().slice(0, 90);
+        if (!text) return;
+        setRemoteChatBubbles((prev) => ({
+          ...prev,
+          [pid]: { text, key: Date.now() },
+        }));
+        if (remoteBubbleTimersRef.current[pid]) {
+          window.clearTimeout(remoteBubbleTimersRef.current[pid]);
+        }
+        remoteBubbleTimersRef.current[pid] = window.setTimeout(() => {
+          setRemoteChatBubbles((prev) => {
+            const next = { ...prev };
+            delete next[pid];
+            return next;
+          });
+        }, 5200);
+      })
       .on('broadcast', { event: 'drone_smash' }, ({ payload }) => {
         if (!payload || payload.sender === myId) return;
         realtimeEvents.pendingDroneSmash = {
@@ -203,6 +245,7 @@ export function useRealtimeOffice() {
       })
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
+          isSubscribedRef.current = true;
           await channel.track({
             name: myNameRef.current,
             joinedAt: myJoinedAtRef.current,
@@ -271,6 +314,7 @@ export function useRealtimeOffice() {
     }, 120);
 
     return () => {
+      isSubscribedRef.current = false;
       window.clearInterval(intervalId);
       realtimeEvents.sendDroneSmash = null;
       realtimeEvents.sendRackSmash = null;
@@ -305,14 +349,42 @@ export function useRealtimeOffice() {
     });
   }, []);
 
+  const sendChatBubble = useCallback((rawText: string) => {
+    const text = rawText.trim().slice(0, 90);
+    if (!text) return;
+    setLocalChatBubble({ text, key: Date.now() });
+    if (localBubbleTimerRef.current) {
+      window.clearTimeout(localBubbleTimerRef.current);
+    }
+    localBubbleTimerRef.current = window.setTimeout(() => {
+      setLocalChatBubble(null);
+    }, 5200);
+
+    if (!channelRef.current) return;
+    channelRef.current.send({
+      type: 'broadcast',
+      event: 'chat_bubble',
+      payload: {
+        id: myIdRef.current,
+        name: myNameRef.current,
+        color: myColorRef.current,
+        text,
+      },
+    });
+  }, []);
+
   return {
     onlineCount,
     localColor,
+    guestName: guestNameRef.current,
     remoteIds,
     remoteColors,
     localEmote,
     remoteEmotes,
+    localChatBubble,
+    remoteChatBubbles,
     sendEmote,
+    sendChatBubble,
     isRealtimeLive: isSupabaseConfigured,
   };
 }

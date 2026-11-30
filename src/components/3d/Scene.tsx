@@ -23,6 +23,8 @@ interface SceneProps {
   remoteColors: Record<string, string>;
   localEmote: { emoji: string; key: number } | null;
   remoteEmotes: Record<string, { emoji: string; key: number }>;
+  localChatBubble: { text: string; key: number } | null;
+  remoteChatBubbles: Record<string, { text: string; key: number }>;
   onZoneChange: (zone: InteractiveZone | null) => void;
   onArriveAutoWalk: (zoneId: ZoneId) => void;
   onOpenPressImage: (imageUrl: string) => void;
@@ -50,6 +52,8 @@ export function Scene({
   remoteColors,
   localEmote,
   remoteEmotes,
+  localChatBubble,
+  remoteChatBubbles,
   onZoneChange,
   onArriveAutoWalk,
   onOpenPressImage,
@@ -134,6 +138,7 @@ export function Scene({
         remoteIds={remoteIds}
         remoteColors={remoteColors}
         remoteEmotes={remoteEmotes}
+        remoteChatBubbles={remoteChatBubbles}
       />
       <WaypointTracker />
       {cinemaMode && (
@@ -148,6 +153,7 @@ export function Scene({
         cinemaMode={cinemaMode}
         color={localColor}
         localEmote={localEmote}
+        localChatBubble={localChatBubble}
         onZoneChange={onZoneChange}
         onArriveAutoWalk={onArriveAutoWalk}
       />

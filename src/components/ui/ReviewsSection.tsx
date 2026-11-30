@@ -1,10 +1,32 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Copy, Pencil, Send, Star, Trash2, X } from 'lucide-react';
+import {
+  BadgeCheck,
+  Check,
+  Copy,
+  Eye,
+  EyeOff,
+  LogIn,
+  LogOut,
+  Pencil,
+  Send,
+  Star,
+  Trash2,
+  UserPlus,
+  X,
+} from 'lucide-react';
 import { DEMO_REVIEWS, type ReviewItem } from '../../data/portfolioData';
+import type { RobotRunAccount } from '../../hooks/useRobotRunLeaderboard';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 
 interface ReviewsSectionProps {
   defaultOpenForm?: boolean;
+  playerAccount?: RobotRunAccount | null;
+  onAuthenticate?: (
+    mode: 'register' | 'login',
+    fullName: string,
+    password: string
+  ) => Promise<{ ok: boolean; error?: string; account?: RobotRunAccount }>;
+  onLogout?: () => void;
 }
 
 interface OwnReviewItem extends ReviewItem {
@@ -53,7 +75,12 @@ function saveCachedOwnReview(item: OwnReviewItem | null) {
   }
 }
 
-export function ReviewsSection({ defaultOpenForm = false }: ReviewsSectionProps) {
+export function ReviewsSection({
+  defaultOpenForm = false,
+  playerAccount = null,
+  onAuthenticate,
+  onLogout,
+}: ReviewsSectionProps) {
   const [sessionToken] = useState<string>(() => getOrCreateSessionToken());
   const [ownReview, setOwnReview] = useState<OwnReviewItem | null>(() =>
     readCachedOwnReview()
@@ -64,7 +91,7 @@ export function ReviewsSection({ defaultOpenForm = false }: ReviewsSectionProps)
   const [isEditing, setIsEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const [authorName, setAuthorName] = useState('');
+  const [authorName, setAuthorName] = useState(() => playerAccount?.playerName ?? '');
   const [company, setCompany] = useState('');
   const [projectName, setProjectName] = useState('');
   const [rating, setRating] = useState(5);
@@ -74,16 +101,34 @@ export function ReviewsSection({ defaultOpenForm = false }: ReviewsSectionProps)
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
 
+  // Inline unified account login/register box inside Reviews
+  const [showAuthBox, setShowAuthBox] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [authName, setAuthName] = useState('');
+  const [authPass, setAuthPass] = useState('');
+  const [showAuthPass, setShowAuthPass] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (playerAccount?.playerName) {
+      setAuthorName(playerAccount.playerName);
+    }
+  }, [playerAccount?.playerName]);
+
   const loadAll = useCallback(async () => {
     if (!isSupabaseConfigured || !supabase) return;
     setLoading(true);
 
-    const [publicRes, ownRes] = await Promise.all([
+    const [publicRes, accountRes, sessionRes] = await Promise.all([
       supabase
         .from('reviews')
         .select('id, author_name, company, project_name, rating, comment, created_at')
         .eq('approved', true)
         .order('created_at', { ascending: false }),
+      playerAccount?.authToken
+        ? supabase.rpc('get_account_review', { p_auth_token: playerAccount.authToken })
+        : Promise.resolve({ data: null, error: null }),
       supabase.rpc('get_own_review', { p_session_token: sessionToken }),
     ]);
 
@@ -91,15 +136,20 @@ export function ReviewsSection({ defaultOpenForm = false }: ReviewsSectionProps)
       setReviews(publicRes.data.length > 0 ? publicRes.data : DEMO_REVIEWS);
     }
 
-    if (!ownRes.error && Array.isArray(ownRes.data)) {
-      const mine = (ownRes.data[0] as OwnReviewItem | undefined) ?? null;
-      setOwnReview(mine);
-      saveCachedOwnReview(mine);
-      if (mine) setShowForm(false);
+    let mine: OwnReviewItem | null = null;
+    if (playerAccount?.authToken && !accountRes.error && Array.isArray(accountRes.data)) {
+      mine = (accountRes.data[0] as OwnReviewItem | undefined) ?? null;
+    }
+    if (!mine && !sessionRes.error && Array.isArray(sessionRes.data)) {
+      mine = (sessionRes.data[0] as OwnReviewItem | undefined) ?? null;
     }
 
+    setOwnReview(mine);
+    saveCachedOwnReview(mine);
+    if (mine) setShowForm(false);
+
     setLoading(false);
-  }, [sessionToken]);
+  }, [sessionToken, playerAccount?.authToken]);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
@@ -143,9 +193,10 @@ export function ReviewsSection({ defaultOpenForm = false }: ReviewsSectionProps)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (authorName.trim().length < 2 || comment.trim().length < 5) return;
+    const effectiveName = (playerAccount?.playerName || authorName).trim();
+    if (effectiveName.length < 2 || comment.trim().length < 5) return;
     if (!isEditing && ownReview) {
-      setFeedbackMsg('Ya dejaste una reseña en esta sesión. Podés editarla o borrarla.');
+      setFeedbackMsg('Ya dejaste una reseña. Podés editarla o borrarla.');
       return;
     }
 
@@ -153,15 +204,22 @@ export function ReviewsSection({ defaultOpenForm = false }: ReviewsSectionProps)
     setFeedbackMsg(null);
 
     if (isSupabaseConfigured && supabase) {
-      const rpcName = isEditing ? 'update_own_review' : 'create_own_review';
-      const { data, error } = await supabase.rpc(rpcName, {
-        p_session_token: sessionToken,
-        p_author_name: authorName.trim(),
-        p_company: company.trim(),
-        p_project_name: projectName.trim(),
-        p_rating: rating,
-        p_comment: comment.trim(),
-      });
+      const { data, error } = playerAccount?.authToken
+        ? await supabase.rpc('upsert_account_review', {
+            p_auth_token: playerAccount.authToken,
+            p_company: company.trim(),
+            p_project_name: projectName.trim(),
+            p_rating: rating,
+            p_comment: comment.trim(),
+          })
+        : await supabase.rpc(isEditing ? 'update_own_review' : 'create_own_review', {
+            p_session_token: sessionToken,
+            p_author_name: effectiveName,
+            p_company: company.trim(),
+            p_project_name: projectName.trim(),
+            p_rating: rating,
+            p_comment: comment.trim(),
+          });
 
       if (error) {
         if (error.message?.includes('SESSION_ALREADY_REVIEWED')) {
@@ -169,7 +227,7 @@ export function ReviewsSection({ defaultOpenForm = false }: ReviewsSectionProps)
           await loadAll();
         } else {
           setFeedbackMsg(
-            'No se pudo guardar la reseña. Verificá tu conexión o ejecutá la migración 001 en Supabase.'
+            'No se pudo guardar la reseña. Verificá tu conexión o ejecutá las migraciones en Supabase.'
           );
         }
       } else {
@@ -181,7 +239,9 @@ export function ReviewsSection({ defaultOpenForm = false }: ReviewsSectionProps)
         setFeedbackMsg(
           isEditing
             ? '¡Tu reseña fue actualizada correctamente!'
-            : '¡Gracias por tu reseña! Ya podés editarla o borrarla cuando quieras.'
+            : playerAccount
+              ? '¡Gracias! Tu reseña quedó vinculada a tu cuenta y podés editarla desde cualquier dispositivo.'
+              : '¡Gracias por tu reseña! Ya podés editarla o borrarla cuando quieras.'
         );
         setIsEditing(false);
         setShowForm(false);
@@ -191,7 +251,7 @@ export function ReviewsSection({ defaultOpenForm = false }: ReviewsSectionProps)
       // Demo preview mode without .env
       const localItem: OwnReviewItem = {
         id: isEditing && ownReview ? ownReview.id : `local-${Date.now()}`,
-        author_name: authorName.trim(),
+        author_name: effectiveName,
         company: company.trim(),
         project_name: projectName.trim(),
         rating,
@@ -225,10 +285,20 @@ export function ReviewsSection({ defaultOpenForm = false }: ReviewsSectionProps)
     setFeedbackMsg(null);
 
     if (isSupabaseConfigured && supabase) {
-      const { error } = await supabase.rpc('delete_own_review', {
-        p_session_token: sessionToken,
-      });
-      if (error) {
+      let deletedOk = false;
+      if (playerAccount?.authToken) {
+        const { data: accDel, error: accErr } = await supabase.rpc('delete_account_review', {
+          p_auth_token: playerAccount.authToken,
+        });
+        if (!accErr && accDel) deletedOk = true;
+      }
+      if (!deletedOk) {
+        const { error } = await supabase.rpc('delete_own_review', {
+          p_session_token: sessionToken,
+        });
+        if (!error) deletedOk = true;
+      }
+      if (!deletedOk) {
         setFeedbackMsg('No se pudo borrar la reseña. Intentá de nuevo.');
       } else {
         const deletedId = ownReview.id;
@@ -264,6 +334,22 @@ export function ReviewsSection({ defaultOpenForm = false }: ReviewsSectionProps)
     }
   };
 
+  const handleAccountAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!onAuthenticate) return;
+    setAuthError(null);
+    setAuthBusy(true);
+    const res = await onAuthenticate(authMode, authName, authPass);
+    setAuthBusy(false);
+    if (!res.ok) {
+      setAuthError(res.error ?? 'No se pudo autenticar.');
+      return;
+    }
+    setAuthName('');
+    setAuthPass('');
+    setShowAuthBox(false);
+  };
+
   // Avoid duplicating ownReview inside the public list when already approved
   const publicReviews = ownReview
     ? reviews.filter((r) => r.id !== ownReview.id)
@@ -271,6 +357,118 @@ export function ReviewsSection({ defaultOpenForm = false }: ReviewsSectionProps)
 
   return (
     <div className="reviews-section">
+      {/* Unified Account Banner (shared with RobotRun & Office Chat) */}
+      {onAuthenticate && (
+        <div className="reviews-account-bar">
+          {playerAccount ? (
+            <div className="reviews-account-bar__signed">
+              <div className="reviews-account-bar__info">
+                <BadgeCheck size={16} className="reviews-account-bar__icon" />
+                <span>
+                  Cuenta conectada: <strong>{playerAccount.playerName}</strong> · Tu reseña se
+                  sincroniza en todos tus dispositivos.
+                </span>
+              </div>
+              {onLogout && (
+                <button
+                  type="button"
+                  className="review-action-btn"
+                  onClick={() => {
+                    onLogout();
+                    setOwnReview(null);
+                  }}
+                >
+                  <LogOut size={13} />
+                  <span>Salir</span>
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="reviews-account-bar__guest">
+              <span>
+                ¿Ya creaste tu cuenta en <strong>RobotRun</strong>? Iniciá sesión para dejar o
+                editar tu reseña desde cualquier dispositivo.
+              </span>
+              <button
+                type="button"
+                className="review-action-btn"
+                onClick={() => {
+                  setShowAuthBox((v) => !v);
+                  setAuthError(null);
+                }}
+              >
+                <LogIn size={13} />
+                <span>{showAuthBox ? 'Ocultar' : 'Usar mi cuenta'}</span>
+              </button>
+            </div>
+          )}
+
+          {showAuthBox && !playerAccount && (
+            <form className="reviews-auth-inline" onSubmit={handleAccountAuth}>
+              <div className="office-chat-auth__tabs">
+                <button
+                  type="button"
+                  className={authMode === 'login' ? 'active' : ''}
+                  onClick={() => {
+                    setAuthMode('login');
+                    setAuthError(null);
+                  }}
+                >
+                  <LogIn size={13} /> Iniciar sesión
+                </button>
+                <button
+                  type="button"
+                  className={authMode === 'register' ? 'active' : ''}
+                  onClick={() => {
+                    setAuthMode('register');
+                    setAuthError(null);
+                  }}
+                >
+                  <UserPlus size={13} /> Crear cuenta
+                </button>
+              </div>
+              <div className="reviews-auth-inline__fields">
+                <input
+                  type="text"
+                  required
+                  minLength={3}
+                  maxLength={40}
+                  placeholder="Nombre y Apellido"
+                  value={authName}
+                  onChange={(e) => setAuthName(e.target.value)}
+                />
+                <div className="office-chat-auth__pass">
+                  <input
+                    type={showAuthPass ? 'text' : 'password'}
+                    required
+                    minLength={4}
+                    maxLength={40}
+                    placeholder="Contraseña (mín. 4)"
+                    value={authPass}
+                    onChange={(e) => setAuthPass(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowAuthPass((v) => !v)}
+                    aria-label={showAuthPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  >
+                    {showAuthPass ? <EyeOff size={14} /> : <Eye size={14} />}
+                  </button>
+                </div>
+                <button type="submit" className="btn btn--primary" disabled={authBusy}>
+                  {authBusy
+                    ? 'Verificando...'
+                    : authMode === 'login'
+                      ? 'Entrar'
+                      : 'Crear cuenta'}
+                </button>
+              </div>
+              {authError && <p className="office-chat-error">{authError}</p>}
+            </form>
+          )}
+        </div>
+      )}
+
       <div className="reviews-toolbar">
         {!ownReview ? (
           <button
@@ -377,14 +575,15 @@ export function ReviewsSection({ defaultOpenForm = false }: ReviewsSectionProps)
         <form className="review-form" onSubmit={handleSubmit}>
           <div className="review-form__row">
             <label>
-              Tu nombre *
+              {playerAccount ? 'Tu nombre (cuenta verificada) *' : 'Tu nombre *'}
               <input
                 type="text"
                 required
                 minLength={2}
                 maxLength={80}
                 placeholder="Ej: Martín Gómez"
-                value={authorName}
+                value={playerAccount ? playerAccount.playerName : authorName}
+                readOnly={Boolean(playerAccount)}
                 onChange={(e) => setAuthorName(e.target.value)}
               />
             </label>

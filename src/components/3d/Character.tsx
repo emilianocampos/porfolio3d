@@ -15,7 +15,7 @@ import {
   mobileInput,
   navigationState,
 } from '../../state/inputState';
-import { EmoteBubble3D, RobotModel } from './RobotModel';
+import { ChatBubble3D, EmoteBubble3D, RobotModel } from './RobotModel';
 import { cinemaClock } from './CinemaCamera';
 
 interface CharacterProps {
@@ -23,6 +23,7 @@ interface CharacterProps {
   cinemaMode?: boolean;
   color: string;
   localEmote: { emoji: string; key: number } | null;
+  localChatBubble: { text: string; key: number } | null;
   onZoneChange: (zone: InteractiveZone | null) => void;
   onArriveAutoWalk: (zoneId: ZoneId) => void;
 }
@@ -38,6 +39,7 @@ export function Character({
   cinemaMode = false,
   color,
   localEmote,
+  localChatBubble,
   onZoneChange,
   onArriveAutoWalk,
 }: CharacterProps) {
@@ -188,6 +190,15 @@ export function Character({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
       keys.current[e.code] = true;
     };
     const handleKeyUp = (e: KeyboardEvent) => {
@@ -532,8 +543,9 @@ export function Character({
 
   return (
     <group ref={groupRef} position={[0, 0, -5.4]}>
-      {/* Floating 3D emoji speech bubble above your robot */}
+      {/* Floating 3D emoji & chat speech bubbles above your robot */}
       <EmoteBubble3D emote={localEmote} />
+      <ChatBubble3D bubble={localChatBubble} hasEmote={Boolean(localEmote)} />
 
       {/* Ground contact shadow disc */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>

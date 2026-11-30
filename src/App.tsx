@@ -3,6 +3,7 @@ import { Download, SkipForward, Square, Video, X } from 'lucide-react';
 import { type InteractiveZone, ZONES, type ZoneId } from './data/portfolioData';
 import { grabState, navigationState, realtimeEvents } from './state/inputState';
 import { useRealtimeOffice } from './hooks/useRealtimeOffice';
+import { useOfficeChat } from './hooks/useOfficeChat';
 import { usePortfolioLikes } from './hooks/usePortfolioLikes';
 import { useRobotRunLeaderboard } from './hooks/useRobotRunLeaderboard';
 import { CINEMA_TOTAL_DURATION, cinemaClock } from './components/3d/CinemaCamera';
@@ -10,6 +11,7 @@ import { Scene } from './components/3d/Scene';
 import { HUD } from './components/ui/HUD';
 import { MobileControls } from './components/ui/MobileControls';
 import { MobileTour, shouldAutoOpenMobileTour } from './components/ui/MobileTour';
+import { OfficeChat } from './components/ui/OfficeChat';
 import { RealtimeWaypoints } from './components/ui/RealtimeWaypoints';
 import { SectionModal } from './components/ui/SectionModal';
 
@@ -68,6 +70,7 @@ export default function App() {
     () => !initialReviewOpen && !hasCinemaQueryParam() && shouldAutoOpenMobileTour()
   );
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+  const [chatOpen, setChatOpen] = useState(false);
   const [isExportingVideo, setIsExportingVideo] = useState(false);
   const [exportProgressSec, setExportProgressSec] = useState(0);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
@@ -281,16 +284,6 @@ export default function App() {
     };
   }, []);
 
-  const {
-    onlineCount,
-    localColor,
-    remoteIds,
-    remoteColors,
-    localEmote,
-    remoteEmotes,
-    sendEmote,
-  } = useRealtimeOffice();
-
   const { likesCount, hasLiked, liking, giveLike } = usePortfolioLikes();
   const {
     account: robotRunAccount,
@@ -299,6 +292,36 @@ export default function App() {
     logout: logoutRobotRun,
     submitScore,
   } = useRobotRunLeaderboard();
+
+  const {
+    onlineCount,
+    localColor,
+    guestName,
+    remoteIds,
+    remoteColors,
+    localEmote,
+    remoteEmotes,
+    localChatBubble,
+    remoteChatBubbles,
+    sendEmote,
+    sendChatBubble,
+  } = useRealtimeOffice(robotRunAccount?.playerName);
+
+  const {
+    messages: chatMessages,
+    loading: chatLoading,
+    sending: chatSending,
+    unreadCount: chatUnreadCount,
+    error: chatError,
+    clearError: clearChatError,
+    sendMessage: sendChatMessage,
+  } = useOfficeChat({
+    account: robotRunAccount,
+    guestName,
+    senderColor: localColor,
+    isOpen: chatOpen && !hideUi,
+    onSentBubble: sendChatBubble,
+  });
 
   const handleNavigateZone = useCallback(
     (id: ZoneId) => {
@@ -352,6 +375,20 @@ export default function App() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        Boolean(target) &&
+        (target!.tagName === 'INPUT' ||
+          target!.tagName === 'TEXTAREA' ||
+          target!.isContentEditable);
+
+      if (e.code === 'Escape' && chatOpen && !hideUi) {
+        e.preventDefault();
+        setChatOpen(false);
+        return;
+      }
+      if (isTyping) return;
+
       if (introActive && (e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter')) {
         e.preventDefault();
         handleFinishIntro();
@@ -385,6 +422,7 @@ export default function App() {
     lightboxImage,
     introActive,
     cinemaRecording,
+    chatOpen,
     hideUi,
     handleResetProps,
     handleFinishIntro,
@@ -405,6 +443,8 @@ export default function App() {
         remoteColors={remoteColors}
         localEmote={localEmote}
         remoteEmotes={remoteEmotes}
+        localChatBubble={localChatBubble}
+        remoteChatBubbles={remoteChatBubbles}
         onZoneChange={setActiveZone}
         onArriveAutoWalk={handleArriveAutoWalk}
         onOpenPressImage={setLightboxImage}
@@ -486,6 +526,25 @@ export default function App() {
           audioMuted={audioMuted}
           audioPlaying={audioPlaying}
           onToggleAudio={handleToggleWelcomeAudio}
+        />
+      )}
+
+      {!hideUi && (
+        <OfficeChat
+          isOpen={chatOpen}
+          onToggle={() => setChatOpen((o) => !o)}
+          onlineCount={onlineCount}
+          messages={chatMessages}
+          loading={chatLoading}
+          sending={chatSending}
+          unreadCount={chatUnreadCount}
+          error={chatError}
+          onClearError={clearChatError}
+          onSendMessage={sendChatMessage}
+          account={robotRunAccount}
+          guestName={guestName}
+          onAuthenticate={authenticateRobotRun}
+          onLogout={logoutRobotRun}
         />
       )}
 

@@ -1,4 +1,4 @@
-import { type RefObject, useMemo, useRef } from 'react';
+import { type RefObject, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -71,6 +71,130 @@ export function EmoteBubble3D({
 
   return (
     <sprite ref={spriteRef} position={[0, 3.05, 0]} scale={[1.15, 1.15, 1]}>
+      <spriteMaterial map={texture} transparent depthTest={false} />
+    </sprite>
+  );
+}
+
+function createChatBubbleTexture(text: string): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 148;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Split text into up to 2 crisp lines
+    ctx.font = '700 28px "Inter", "Segoe UI", system-ui, sans-serif';
+    const words = text.trim().split(/\s+/);
+    const lines: string[] = [];
+    let current = '';
+    const maxW = 440;
+    for (const word of words) {
+      const candidate = current ? `${current} ${word}` : word;
+      if (ctx.measureText(candidate).width <= maxW) {
+        current = candidate;
+      } else {
+        if (current) lines.push(current);
+        current = word;
+        if (lines.length === 1) break;
+      }
+    }
+    if (current && lines.length < 2) lines.push(current);
+    if (lines.length === 2 && words.join(' ').length > lines.join(' ').length) {
+      while (lines[1].length > 3 && ctx.measureText(`${lines[1]}…`).width > maxW) {
+        lines[1] = lines[1].slice(0, -1);
+      }
+      lines[1] = `${lines[1]}…`;
+    }
+
+    const textW = Math.max(
+      140,
+      ...lines.map((l) => Math.min(maxW, ctx.measureText(l).width))
+    );
+    const boxW = Math.min(492, textW + 52);
+    const boxH = lines.length > 1 ? 94 : 64;
+    const x = (canvas.width - boxW) / 2;
+    const y = 114 - boxH;
+    const r = 24;
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.9)';
+    ctx.lineWidth = 4;
+
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + boxW - r, y);
+    ctx.quadraticCurveTo(x + boxW, y, x + boxW, y + r);
+    ctx.lineTo(x + boxW, y + boxH - r);
+    ctx.quadraticCurveTo(x + boxW, y + boxH, x + boxW - r, y + boxH);
+    ctx.lineTo(x + r, y + boxH);
+    ctx.quadraticCurveTo(x, y + boxH, x, y + boxH - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Small pointer tail
+    ctx.beginPath();
+    ctx.moveTo(canvas.width / 2 - 14, y + boxH - 1);
+    ctx.lineTo(canvas.width / 2 + 14, y + boxH - 1);
+    ctx.lineTo(canvas.width / 2, y + boxH + 18);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (lines.length === 1) {
+      ctx.fillText(lines[0], canvas.width / 2, y + boxH / 2 + 1);
+    } else {
+      ctx.fillText(lines[0], canvas.width / 2, y + boxH * 0.34);
+      ctx.fillText(lines[1], canvas.width / 2, y + boxH * 0.7);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** Lightweight 3D billboard chat speech bubble above a robot (60fps, zero DOM) */
+export function ChatBubble3D({
+  bubble,
+  hasEmote = false,
+}: {
+  bubble: { text: string; key: number } | null | undefined;
+  hasEmote?: boolean;
+}) {
+  const spriteRef = useRef<THREE.Sprite>(null);
+  const texture = useMemo(
+    () => (bubble ? createChatBubbleTexture(bubble.text) : null),
+    [bubble?.text, bubble?.key]
+  );
+
+  useEffect(() => {
+    return () => {
+      texture?.dispose();
+    };
+  }, [texture]);
+
+  useFrame((state) => {
+    if (!spriteRef.current || !bubble) return;
+    const age = (Date.now() - bubble.key) * 0.001;
+    const pop = Math.min(1, age * 8);
+    const sx = (2.6 + pop * 0.65);
+    const sy = sx * (148 / 512);
+    spriteRef.current.scale.set(sx, sy, 1);
+    const baseY = hasEmote ? 3.85 : 3.25;
+    spriteRef.current.position.y = baseY + Math.sin(state.clock.elapsedTime * 3.5) * 0.05;
+  });
+
+  if (!bubble || !texture) return null;
+
+  return (
+    <sprite ref={spriteRef} position={[0, hasEmote ? 3.85 : 3.25, 0]} scale={[3.2, 0.92, 1]}>
       <spriteMaterial map={texture} transparent depthTest={false} />
     </sprite>
   );

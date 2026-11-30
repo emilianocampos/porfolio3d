@@ -2,16 +2,18 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { remotePlayersMap } from '../../state/inputState';
-import { EmoteBubble3D, ROBOT_PALETTE, RobotModel } from './RobotModel';
+import { ChatBubble3D, EmoteBubble3D, ROBOT_PALETTE, RobotModel } from './RobotModel';
 
 function RemoteAvatar({
   playerId,
   color,
   emote,
+  chatBubble,
 }: {
   playerId: string;
   color: string;
   emote?: { emoji: string; key: number };
+  chatBubble?: { text: string; key: number };
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const bodyRef = useRef<THREE.Group>(null);
@@ -73,8 +75,9 @@ function RemoteAvatar({
 
   return (
     <group ref={groupRef} position={initialPosRef.current}>
-      {/* Floating 3D emoji speech bubble above remote visitor's robot */}
+      {/* Floating 3D emoji & chat speech bubbles above remote visitor's robot */}
       <EmoteBubble3D emote={emote} />
+      <ChatBubble3D bubble={chatBubble} hasEmote={Boolean(emote)} />
 
       {/* Ground contact shadow disc */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
@@ -99,10 +102,12 @@ export function RemotePlayers({
   remoteIds,
   remoteColors,
   remoteEmotes,
+  remoteChatBubbles,
 }: {
   remoteIds: string[];
   remoteColors: Record<string, string>;
   remoteEmotes: Record<string, { emoji: string; key: number }>;
+  remoteChatBubbles: Record<string, { text: string; key: number }>;
 }) {
   return (
     <group>
@@ -112,6 +117,7 @@ export function RemotePlayers({
           playerId={id}
           color={remoteColors[id] ?? remotePlayersMap.get(id)?.color ?? ROBOT_PALETTE[1].torso}
           emote={remoteEmotes[id]}
+          chatBubble={remoteChatBubbles[id]}
         />
       ))}
     </group>
