@@ -1755,6 +1755,341 @@ function AISecretaryRobot({
   );
 }
 
+/** Continuous 60fps GPU UV-scrolling tech-stack logo marquee ("escalera mecánica") above Skills */
+function SkillsLogoMarquee({
+  position,
+  rotationY = 0,
+}: {
+  position: [number, number, number];
+  rotationY?: number;
+}) {
+  const TOTAL = 11;
+  const CELL = 256;
+
+  const texture = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = TOTAL * CELL;
+    c.height = CELL;
+    const ctx = c.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#0b1120';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      const drawCard = (
+        idx: number,
+        name: string,
+        accent: string,
+        drawIcon: (cx: number, cy: number) => void
+      ) => {
+        const x0 = idx * CELL;
+        const cx = x0 + CELL / 2;
+        const cy = 102;
+
+        // Subtle card tile with rounded border
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(x0 + 16, 18, CELL - 32, CELL - 36, 22);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.save();
+        drawIcon(cx, cy);
+        ctx.restore();
+
+        // Crisp tech label underneath
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 28px "Inter", "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(name, cx, 204);
+
+        // Accent bottom glow bar
+        ctx.fillStyle = accent;
+        ctx.fillRect(cx - 42, 228, 84, 5);
+      };
+
+      // 1. React (official 3-orbit atom)
+      drawCard(0, 'React', '#61dafb', (cx, cy) => {
+        ctx.strokeStyle = '#61dafb';
+        ctx.lineWidth = 6;
+        for (let a = 0; a < 3; a++) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate((a * Math.PI) / 3);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 56, 22, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.fillStyle = '#61dafb';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 2. TypeScript (official blue badge + TS)
+      drawCard(1, 'TypeScript', '#3178c6', (cx, cy) => {
+        ctx.fillStyle = '#3178c6';
+        ctx.beginPath();
+        ctx.roundRect(cx - 50, cy - 50, 100, 100, 14);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 54px "Inter", "Segoe UI", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('TS', cx + 42, cy + 44);
+      });
+
+      // 3. Next.js (official white circle + N slash)
+      drawCard(2, 'Next.js', '#f8fafc', (cx, cy) => {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 50, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#09090b';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - 20, cy + 24);
+        ctx.lineTo(cx - 20, cy - 22);
+        ctx.lineTo(cx + 26, cy + 32);
+        ctx.moveTo(cx + 18, cy - 22);
+        ctx.lineTo(cx + 18, cy + 6);
+        ctx.stroke();
+      });
+
+      // 4. JavaScript (official yellow badge + JS)
+      drawCard(3, 'JavaScript', '#f7df1e', (cx, cy) => {
+        ctx.fillStyle = '#f7df1e';
+        ctx.beginPath();
+        ctx.roundRect(cx - 50, cy - 50, 100, 100, 14);
+        ctx.fill();
+        ctx.fillStyle = '#111827';
+        ctx.font = '900 54px "Inter", "Segoe UI", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('JS', cx + 42, cy + 44);
+      });
+
+      // 5. Tailwind CSS (official dual cyan waves)
+      drawCard(4, 'Tailwind', '#38bdf8', (cx, cy) => {
+        ctx.fillStyle = '#38bdf8';
+        const drawWave = (ox: number, oy: number) => {
+          ctx.beginPath();
+          ctx.moveTo(ox - 42, oy + 6);
+          ctx.bezierCurveTo(ox - 34, oy - 22, ox - 8, oy - 22, ox + 2, oy - 4);
+          ctx.bezierCurveTo(ox + 12, oy + 12, ox + 30, oy + 12, ox + 42, oy - 6);
+          ctx.bezierCurveTo(ox + 34, oy + 22, ox + 8, oy + 22, ox - 2, oy + 4);
+          ctx.bezierCurveTo(ox - 12, oy - 12, ox - 30, oy - 12, ox - 42, oy + 6);
+          ctx.fill();
+        };
+        drawWave(cx, cy - 16);
+        drawWave(cx, cy + 16);
+      });
+
+      // 6. Three.js (official geometric wireframe triangle)
+      drawCard(5, 'Three.js', '#a855f7', (cx, cy) => {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 5;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 48);
+        ctx.lineTo(cx + 46, cy + 38);
+        ctx.lineTo(cx - 46, cy + 38);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - 23, cy - 5);
+        ctx.lineTo(cx + 23, cy - 5);
+        ctx.lineTo(cx, cy + 38);
+        ctx.closePath();
+        ctx.stroke();
+      });
+
+      // 7. Node.js (official green hexagon + JS)
+      drawCard(6, 'Node.js', '#22c55e', (cx, cy) => {
+        ctx.fillStyle = '#339933';
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const ang = (Math.PI / 3) * i - Math.PI / 2;
+          const px = cx + Math.cos(ang) * 52;
+          const py = cy + Math.sin(ang) * 52;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 34px "Inter", "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('JS', cx, cy + 2);
+      });
+
+      // 8. Supabase (official emerald lightning bolt)
+      drawCard(7, 'Supabase', '#3ecf8e', (cx, cy) => {
+        ctx.fillStyle = '#3ecf8e';
+        ctx.beginPath();
+        ctx.moveTo(cx + 6, cy - 50);
+        ctx.lineTo(cx - 38, cy + 8);
+        ctx.lineTo(cx + 4, cy + 8);
+        ctx.lineTo(cx - 8, cy + 50);
+        ctx.lineTo(cx + 38, cy - 8);
+        ctx.lineTo(cx - 4, cy - 8);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // 9. PostgreSQL / SQL (blue database cylinder)
+      drawCard(8, 'PostgreSQL', '#38bdf8', (cx, cy) => {
+        ctx.fillStyle = '#336791';
+        ctx.strokeStyle = '#93c5fd';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy - 30, 38, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillRect(cx - 38, cy - 30, 76, 62);
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 32, 38, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 2, 38, 12, 0, 0, Math.PI);
+        ctx.stroke();
+      });
+
+      // 10. Git (official orange diamond + branch graph)
+      drawCard(9, 'Git', '#f05032', (cx, cy) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = '#f05032';
+        ctx.beginPath();
+        ctx.roundRect(-38, -38, 76, 76, 12);
+        ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(cx - 12, cy - 26);
+        ctx.lineTo(cx - 12, cy + 26);
+        ctx.moveTo(cx - 12, cy - 8);
+        ctx.lineTo(cx + 16, cy + 12);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        for (const [dx, dy] of [
+          [-12, -24],
+          [-12, 24],
+          [16, 12],
+        ]) {
+          ctx.beginPath();
+          ctx.arc(cx + dx, cy + dy, 8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // 11. GitHub (clean silhouette Octocat emblem on dark badge)
+      drawCard(10, 'GitHub', '#e2e8f0', (cx, cy) => {
+        ctx.fillStyle = '#181717';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 50, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // White Octocat head + ears + shoulders
+        ctx.fillStyle = '#ffffff';
+        // Head
+        ctx.beginPath();
+        ctx.ellipse(cx, cy - 4, 28, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Left & right cat ears
+        ctx.beginPath();
+        ctx.moveTo(cx - 24, cy - 14);
+        ctx.lineTo(cx - 28, cy - 34);
+        ctx.lineTo(cx - 10, cy - 22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(cx + 24, cy - 14);
+        ctx.lineTo(cx + 28, cy - 34);
+        ctx.lineTo(cx + 10, cy - 22);
+        ctx.closePath();
+        ctx.fill();
+        // Body / shoulders curve
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 32, 20, 22, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(cx - 16, cy + 28, 32, 18);
+        // Little tail on left
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - 16, cy + 34);
+        ctx.quadraticCurveTo(cx - 34, cy + 34, cx - 36, cy + 22);
+        ctx.stroke();
+      });
+    }
+
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.ClampToEdgeWrapping;
+    // Show exactly 3 full tech logos at any time while scrolling smoothly
+    t.repeat.set(3 / TOTAL, 1);
+    return t;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      texture.dispose();
+    };
+  }, [texture]);
+
+  useFrame((_, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05);
+    texture.offset.x = (texture.offset.x + dt * 0.075) % 1;
+  });
+
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      {/* Sleek dark LED frame with Skills pink neon trim */}
+      <mesh castShadow>
+        <boxGeometry args={[4.3, 1.4, 0.14]} />
+        <meshStandardMaterial color="#0f172a" metalness={0.55} roughness={0.3} />
+      </mesh>
+      <mesh position={[0, 0.72, 0.05]}>
+        <boxGeometry args={[4.26, 0.045, 0.05]} />
+        <meshStandardMaterial color="#ec4899" emissive="#ec4899" emissiveIntensity={1.5} />
+      </mesh>
+      <mesh position={[0, -0.72, 0.05]}>
+        <boxGeometry args={[4.26, 0.045, 0.05]} />
+        <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={1.5} />
+      </mesh>
+      {/* Continuous scrolling 3-logo screen */}
+      <mesh position={[0, 0, 0.078]}>
+        <planeGeometry args={[4.08, 1.24]} />
+        <meshStandardMaterial
+          map={texture}
+          emissiveMap={texture}
+          emissive="#ffffff"
+          emissiveIntensity={0.82}
+          roughness={0.2}
+        />
+      </mesh>
+    </group>
+  );
+}
+
 /** Street-art black graffiti "CV" spray tag painted on the white pillar above the CV frame */
 function CVGraffitiTag({
   position,
@@ -2564,30 +2899,8 @@ export function WorldMap({
           ))}
         </group>
 
-        {/* Whiteboard with colorful sticky notes */}
-        <group position={[-16.62, 2.55, 6.8]} rotation={[0, Math.PI / 2, 0]}>
-          <mesh castShadow>
-            <boxGeometry args={[3.8, 1.9, 0.08]} />
-            <meshStandardMaterial color="#334155" roughness={0.4} />
-          </mesh>
-          <mesh position={[0, 0, 0.05]}>
-            <planeGeometry args={[3.6, 1.7]} />
-            <meshStandardMaterial color="#f8fafc" roughness={0.45} />
-          </mesh>
-          {[
-            { x: -1.1, y: 0.35, c: '#4285F4' },
-            { x: -0.45, y: 0.38, c: '#EA4335' },
-            { x: 0.2, y: 0.3, c: '#FBBC05' },
-            { x: 0.85, y: 0.35, c: '#34A853' },
-            { x: -0.75, y: -0.25, c: '#a78bfa' },
-            { x: 0.35, y: -0.3, c: '#f472b6' },
-          ].map((n, i) => (
-            <mesh key={i} position={[n.x, n.y, 0.06]}>
-              <planeGeometry args={[0.42, 0.36]} />
-              <meshStandardMaterial color={n.c} roughness={0.65} />
-            </mesh>
-          ))}
-        </group>
+        {/* Continuous 3-logo tech stack marquee mounted high above the Skills label */}
+        <SkillsLogoMarquee position={[-16.58, 4.65, 6.8]} rotationY={Math.PI / 2} />
 
         <OfficeChair position={[-12.4, 0, 6.8]} rotationY={-Math.PI / 2} color="#ec4899" />
       </group>

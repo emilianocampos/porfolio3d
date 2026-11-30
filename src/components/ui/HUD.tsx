@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Bot,
   Cpu,
+  FileText,
   FolderKanban,
   Gamepad2,
   Heart,
@@ -25,6 +27,7 @@ interface HUDProps {
   nearAssistant: boolean;
   modalOpen: boolean;
   onlineCount: number;
+  openMenuSignal?: number;
   onNavigateZone: (id: ZoneId) => void;
   onOpenSection: (id: ZoneId) => void;
   onOpenCV: () => void;
@@ -57,7 +60,8 @@ export function HUD({
   nearAssistant,
   modalOpen,
   onlineCount,
-  onNavigateZone,
+  openMenuSignal = 0,
+  onNavigateZone: _onNavigateZone,
   onOpenSection,
   onOpenCV,
   onOpenAssistant,
@@ -88,6 +92,10 @@ export function HUD({
   useEffect(() => {
     if (modalOpen) setMenuOpen(false);
   }, [modalOpen]);
+
+  useEffect(() => {
+    if (openMenuSignal > 0) setMenuOpen(true);
+  }, [openMenuSignal]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -140,7 +148,7 @@ export function HUD({
                       type="button"
                       onClick={() => {
                         setMenuOpen(false);
-                        onNavigateZone(zone.id);
+                        onOpenSection(zone.id);
                       }}
                       className={`hud__menu-item ${isNear ? 'hud__menu-item--active' : ''}`}
                       style={{ ['--zone-color' as string]: zone.color }}
@@ -150,6 +158,30 @@ export function HUD({
                     </button>
                   );
                 })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenCV();
+                  }}
+                  className="hud__menu-item"
+                  style={{ ['--zone-color' as string]: '#38bdf8' }}
+                >
+                  <FileText size={16} />
+                  <span>Currículum (PDF)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenAssistant();
+                  }}
+                  className="hud__menu-item"
+                  style={{ ['--zone-color' as string]: '#a855f7' }}
+                >
+                  <Bot size={16} />
+                  <span>Secretario IA</span>
+                </button>
               </div>
 
               <div className="hud__menu-actions">

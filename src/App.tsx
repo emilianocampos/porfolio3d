@@ -91,6 +91,7 @@ export default function App() {
   const [tourOpen, setTourOpen] = useState(
     () => !initialReviewOpen && !hasCinemaQueryParam() && shouldAutoOpenMobileTour()
   );
+  const [openMenuSignal, setOpenMenuSignal] = useState(0);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const [cvModalOpen, setCvModalOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
@@ -610,6 +611,7 @@ export default function App() {
           nearAssistant={nearAssistant}
           modalOpen={anyOverlayOpen}
           onlineCount={onlineCount}
+          openMenuSignal={openMenuSignal}
           onNavigateZone={handleNavigateZone}
           onOpenSection={(id) => {
             setOpenReviewForm(false);
@@ -658,7 +660,11 @@ export default function App() {
         onOpenAssistant={() => setAssistantOpen(true)}
       />
 
-      <MobileTour open={tourOpen && !hideUi} onClose={() => setTourOpen(false)} />
+      <MobileTour
+        open={tourOpen && !hideUi}
+        onClose={() => setTourOpen(false)}
+        onOpenMenu={() => setOpenMenuSignal((n) => n + 1)}
+      />
 
       <SecretaryModal
         open={assistantOpen}

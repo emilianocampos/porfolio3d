@@ -1,43 +1,67 @@
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 
-const TOUR_SEEN_KEY = 'portfolio_3d_mobile_tour_v1';
+const TOUR_SEEN_KEY = 'portfolio_3d_guided_tour_v2';
 
 interface TourStep {
-  id: 'joystick' | 'orbit' | 'pinch' | 'actions';
+  id: 'menu' | 'desktop-move' | 'joystick' | 'orbit' | 'pinch' | 'actions';
   title: string;
   description: string;
   targetSelector?: string;
 }
 
-const STEPS: TourStep[] = [
+const MENU_STEP: TourStep = {
+  id: 'menu',
+  title: '1. Navegá fácil desde el Menú (sin usar el robot)',
+  description:
+    'Si preferís no mover el muñeco o ir directo, tocá el botón ☰ Menú arriba: ahí aparecen todas las secciones (Proyectos, Sobre Mí, Skills, Currículum PDF, Secretario IA, Reseñas y Contacto) para abrir con 1 solo toque.',
+  targetSelector: '.hud__menu-btn',
+};
+
+const DESKTOP_STEPS: TourStep[] = [
+  MENU_STEP,
+  {
+    id: 'desktop-move',
+    title: '2. Opcional: explorá la oficina en 3D',
+    description:
+      'Si querés pasear con el robot, usá las teclas W A S D (o flechas), arrastrá con el mouse para girar la cámara y apretá E al acercarte a cada estación.',
+  },
+];
+
+const MOBILE_STEPS: TourStep[] = [
+  MENU_STEP,
   {
     id: 'joystick',
-    title: '1. Mové tu robot',
+    title: '2. Opcional: mové tu robot',
     description:
-      'Usá el joystick izquierdo con el pulgar para caminar por toda la oficina 3D y chocar objetos.',
+      'Si querés caminar por la oficina 3D, usá el joystick izquierdo con el pulgar para recorrer y chocar objetos.',
     targetSelector: '.joystick-base',
   },
   {
     id: 'orbit',
-    title: '2. Girá la cámara 360°',
+    title: '3. Girá la cámara 360°',
     description:
       'Deslizá 1 dedo sobre la pantalla hacia los costados o hacia arriba/abajo para rotar la cámara (¡hasta vista aérea de 90°!).',
   },
   {
     id: 'pinch',
-    title: '3. Acercá y alejá (Zoom)',
+    title: '4. Acercá y alejá (Zoom)',
     description:
       'Usá 2 dedos en pinza (pellizcar / separar) en cualquier parte del mapa para hacer zoom in o zoom out.',
   },
   {
     id: 'actions',
-    title: '4. Correr, Saltar y Abrir',
+    title: '5. Correr, Saltar y Abrir',
     description:
       'Tocá ⚡ Correr para ir rápido, ⬆ Saltar para subir a mesas o explotar el dron, y ✋ Abrir al acercarte a una compu.',
     targetSelector: '.mobile-actions',
   },
 ];
+
+function isMobileViewport(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 900;
+}
 
 /** Stylized cyan/white SVG robotic hand used in gesture animations */
 function RobotHandSvg({ className = '' }: { className?: string }) {
@@ -71,13 +95,11 @@ function RobotHandSvg({ className = '' }: { className?: string }) {
 interface MobileTourProps {
   open: boolean;
   onClose: () => void;
+  onOpenMenu?: () => void;
 }
 
 export function shouldAutoOpenMobileTour(): boolean {
   if (typeof window === 'undefined') return false;
-  const isTouchOrMobile =
-    window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 900;
-  if (!isTouchOrMobile) return false;
   try {
     return window.localStorage.getItem(TOUR_SEEN_KEY) !== '1';
   } catch {
@@ -85,11 +107,12 @@ export function shouldAutoOpenMobileTour(): boolean {
   }
 }
 
-export function MobileTour({ open, onClose }: MobileTourProps) {
+export function MobileTour({ open, onClose, onOpenMenu }: MobileTourProps) {
   const [stepIdx, setStepIdx] = useState(0);
   const [spotRect, setSpotRect] = useState<DOMRect | null>(null);
+  const steps = isMobileViewport() ? MOBILE_STEPS : DESKTOP_STEPS;
 
-  const step = STEPS[stepIdx];
+  const step = steps[stepIdx] ?? steps[0];
 
   useEffect(() => {
     if (!open) return;
@@ -126,10 +149,10 @@ export function MobileTour({ open, onClose }: MobileTourProps) {
     onClose();
   };
 
-  const isLast = stepIdx === STEPS.length - 1;
+  const isLast = stepIdx === steps.length - 1;
 
   return (
-    <div className="tour-overlay" role="dialog" aria-modal="true" aria-label="Guía de controles">
+    <div className="tour-overlay" role="dialog" aria-modal="true" aria-label="Guía de navegación">
       {/* Driver.js-style spotlight cutout over target element, or full dim backdrop */}
       {spotRect ? (
         <div
@@ -178,7 +201,7 @@ export function MobileTour({ open, onClose }: MobileTourProps) {
       <div className="tour-popover">
         <div className="tour-popover__header">
           <span className="tour-popover__badge">
-            🤖 Guía · Paso {stepIdx + 1} de {STEPS.length}
+            🤖 Guía · Paso {stepIdx + 1} de {steps.length}
           </span>
           <button
             type="button"
@@ -193,9 +216,25 @@ export function MobileTour({ open, onClose }: MobileTourProps) {
         <h3 className="tour-popover__title">{step.title}</h3>
         <p className="tour-popover__desc">{step.description}</p>
 
+        {step.id === 'menu' && onOpenMenu && (
+          <div style={{ marginTop: 10 }}>
+            <button
+              type="button"
+              className="tour-btn tour-btn--primary"
+              style={{ width: '100%', justifyContent: 'center' }}
+              onClick={() => {
+                finishTour();
+                onOpenMenu();
+              }}
+            >
+              Abrir Menú ahora (ver todas las secciones)
+            </button>
+          </div>
+        )}
+
         <div className="tour-popover__footer">
           <div className="tour-dots">
-            {STEPS.map((s, idx) => (
+            {steps.map((s, idx) => (
               <span
                 key={s.id}
                 className={`tour-dot ${idx === stepIdx ? 'tour-dot--active' : ''}`}

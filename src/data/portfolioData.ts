@@ -444,9 +444,10 @@ export const SKILLS_GROUPS: SkillGroup[] = [
 
 export const ABOUT_INFO = {
   name: 'Emiliano Campos',
-  role: 'Creo páginas web, tiendas online y sistemas a medida para negocios y empresas',
-  bio: '¡Hola! Ayudo a emprendedores, comercios, profesionales y empresas a tener su propia página web, tienda online o sistema de gestión (cartas digitales, turnos, administración de gimnasios y cobros online con Mercado Pago) para ahorrar tiempo, verse más profesionales y vender más por internet. Además, soy desarrollador web Frontend / Full-Stack con +2 años de experiencia creando software moderno y rápido.',
+  role: 'Creo páginas web, tiendas online, sistemas a medida y Asistentes de IA para negocios',
+  bio: '¡Hola! Ayudo a emprendedores, comercios, profesionales y empresas a tener su propia página web, tienda online, sistema de gestión o un Asistente de Inteligencia Artificial que trabaja como tu secretario personal las 24 horas: responde consultas por vos al instante, asesora a tus clientes sobre precios o servicios y toma datos o pedidos automáticamente para que no pierdas ninguna venta ni cuando estás ocupado o descansando.',
   highlights: [
+    '🤖 Asistentes de IA (tu secretario personal 24/7): entreno un asistente inteligente con toda la información de tu negocio para que atienda clientes automáticamente, responda preguntas frecuentes al segundo, tome turnos o consultas y te libere horas todos los días — sin que tengas que saber nada de programación.',
     '🛍️ Soluciones reales para negocios: creé cartas digitales con pedidos y comandera en tiempo real (MambaQR y Carrito Take-Away), sistemas para gimnasios (MambaGym), tiendas de ropa online (MiTienda y Klonfark) y webs para profesionales (psicología, abogacía y estética).',
     '💻 +2 años de experiencia profesional en GearthLogic desarrollando aplicaciones web, paneles de administración y sistemas de cobro online a medida.',
     '🐾 Impacto en la comunidad y medios: creé Mascotas Trelew, una app gratuita para reunir mascotas perdidas destacada en Diario El Chubut, Diario Jornada, LU20 Radio Chubut y Radio 3.',

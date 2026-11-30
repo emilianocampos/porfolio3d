@@ -30,23 +30,23 @@ const CINEMA_SHOTS: CameraShot[] = [
     toLook: [0.0, 1.8, 9.0],
     verticalPullback: 1.28,
   },
-  // 2. Real newspaper clipping on the Press Wall — crisp zoom-in & hold on the newspaper (3.8s)
-  {
-    duration: 3.8,
-    fromPos: [-8.6, 4.18, -1.0],
-    toPos: [-11.0, 4.18, -1.0],
-    fromLook: [-16.6, 4.18, -1.0],
-    toLook: [-16.6, 4.18, -1.0],
-    verticalPullback: 1.15,
-  },
-  // 2B. Hero showcase push-in on the 3D AI Secretary Robot with its "🤖 SECRETARIO IA" label (3.6s)
+  // 2. Real newspaper clipping on the Press Wall — wider framing so the entire newspaper shows cleanly (3.6s)
   {
     duration: 3.6,
-    fromPos: [-3.1, 2.35, -4.2],
-    toPos: [-4.25, 2.1, -5.55],
-    fromLook: [-4.55, 1.85, -9.85],
-    toLook: [-4.55, 1.9, -9.85],
-    verticalPullback: 1.18,
+    fromPos: [-7.4, 4.18, -1.0],
+    toPos: [-8.5, 4.18, -1.0],
+    fromLook: [-16.6, 4.18, -1.0],
+    toLook: [-16.6, 4.18, -1.0],
+    verticalPullback: 1.24,
+  },
+  // 2B. Smooth side-to-side lateral pan across the 3D AI Secretary Robot & "🤖 SECRETARIO IA" label (3.6s)
+  {
+    duration: 3.6,
+    fromPos: [-6.65, 2.15, -5.1],
+    toPos: [-2.45, 2.15, -5.1],
+    fromLook: [-4.55, 1.88, -9.85],
+    toLook: [-4.55, 1.88, -9.85],
+    verticalPullback: 1.22,
   },
   // 3A. Slow push-in & hold right on "EMILIANO CAMPOS" hero sign (2.6s)
   {
@@ -66,9 +66,9 @@ const CINEMA_SHOTS: CameraShot[] = [
     toLook: [5.8, 4.15, -11.58],
     verticalPullback: 1.26,
   },
-  // 3C. Seamless hold & gentle push-in squarely on "¿TENÉS UN NEGOCIO O EMPRESA Y QUERÉS UN SISTEMA WEB?" (3.2s)
+  // 3C. Seamless hold & gentle push-in squarely on "¿TENÉS UN NEGOCIO O EMPRESA Y QUERÉS UN SISTEMA WEB?" (3.0s)
   {
-    duration: 3.2,
+    duration: 3.0,
     fromPos: [5.8, 4.15, -3.4],
     toPos: [5.8, 4.15, -3.8],
     fromLook: [5.8, 4.15, -11.58],
@@ -129,11 +129,11 @@ const CINEMA_SHOTS: CameraShot[] = [
     toLook: [8.4, 1.75, 14.5],
     verticalPullback: 1.26,
   },
-  // 7. Final CTA Sign: "¿QUERÉS TU PÁGINA WEB 3D PARA TU NEGOCIO? ¡CONTACTAME!" — punchy closing hold! (3.5s)
+  // 7. Final CTA Sign: "¿QUERÉS TU PÁGINA WEB 3D PARA TU NEGOCIO? ¡CONTACTAME!" — crisp 3s closing hold!
   {
-    duration: 3.5,
+    duration: 3.0,
     fromPos: [-7.8, 3.85, -7.2],
-    toPos: [-9.3, 3.85, -7.2],
+    toPos: [-9.0, 3.85, -7.2],
     fromLook: [-16.62, 3.85, -7.2],
     toLook: [-16.62, 3.85, -7.2],
     verticalPullback: 1.22,
